@@ -171,33 +171,46 @@ const setupConversation = () => {
 
     const npcId = shell.dataset.npcId;
     const chatForm = $("#chat-form");
-    const attackForm = $("#attack-form");
+    const input = $("#message");
+    const talkMode = $("#talk-mode");
+    const attackMode = $("#attack-mode");
+    if (!chatForm || !input) return;
 
-    chatForm?.addEventListener("submit", async (event) => {
+    const talkPlaceholder = input.placeholder;
+    let mode = "talk";
+
+    const setMode = (nextMode) => {
+        mode = nextMode;
+        input.placeholder = mode === "attack"
+            ? "Ataque: golpe de espada, fogo, punho..."
+            : talkPlaceholder;
+        talkMode?.classList.toggle("active", mode === "talk");
+        attackMode?.classList.toggle("active", mode === "attack");
+    };
+
+    talkMode?.addEventListener("click", () => setMode("talk"));
+    attackMode?.addEventListener("click", () => setMode("attack"));
+
+    chatForm.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const input = $("#message");
         const message = input.value.trim();
         if (!message) return;
 
-        appendMessage("user", message);
+        const isAttack = mode === "attack";
+        appendMessage("user", isAttack ? `**Ataque:** ${message}` : message);
         input.value = "";
-        await sendConversationAction(npcId, "talk", { message });
-    });
-
-    attackForm?.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const input = $("#attack-flavor");
-        const flavor = input.value.trim();
-        if (!flavor) return;
-
-        appendMessage("user", `**Ataque:** ${flavor}`);
-        input.value = "";
-        await sendConversationAction(npcId, "attack", { flavor });
+        await sendConversationAction(
+            npcId,
+            isAttack ? "attack" : "talk",
+            isAttack ? { flavor: message } : { message },
+        );
     });
 
     document.querySelectorAll(".message-markdown").forEach((node) => {
         node.innerHTML = renderMarkdown(node.textContent);
     });
+
+    setMode(mode);
 };
 
 setupCharacterCreation();

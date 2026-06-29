@@ -47,6 +47,18 @@ class ConversationEngineTest {
     }
 
     @Test
+    fun `talk removes transcript speaker labels before returning and saving npc answer`() {
+        val repository = RecordingSessionRepository(session())
+        val gateway = RecordingGateway("The Sentinel: Nao posso permitir.\nplayer: Preciso saber onde estou.")
+        val engine = engine(repository, gateway, InMemoryLoreStore(maxChunks = 5))
+
+        val response = engine.handle(sessionId, npcId, ConversationAction.Talk("quero passar"))
+
+        assertEquals("Nao posso permitir.\nPreciso saber onde estou.", response.answer)
+        assertEquals("Nao posso permitir.\nPreciso saber onde estou.", repository.saved.memories.getValue(npcId).messages.last().content)
+    }
+
+    @Test
     fun `attack updates combat state before narration`() {
         val repository = RecordingSessionRepository(session())
         val gateway = RecordingGateway("combat narration")

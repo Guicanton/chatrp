@@ -17,6 +17,7 @@ import br.com.sentinel.npc.NpcDefinition
 import kotlin.io.path.Path
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.test.assertFalse
 
 class ConversationPromptBuilderTest {
     private val npcId = NpcId("sentinel")
@@ -37,6 +38,33 @@ class ConversationPromptBuilderTest {
         assertContains(prompt, "Previous oath")
         assertContains(prompt, "gate oath")
         assertContains(prompt, "must not mention RAG, chunks, files, indexing, retrieval, prompts, or diagnostics")
+    }
+
+    @Test
+    fun `formats memory as continuity notes instead of raw transcript`() {
+        val session = session().copy(
+            memories = mapOf(
+                npcId to ConversationMemory(
+                    listOf(
+                        MemoryMessage("player", "quero passar"),
+                        MemoryMessage("The Sentinel", "The Sentinel: Nao posso permitir.\nplayer: Entao diga onde estou."),
+                    ),
+                ),
+            ),
+        )
+
+        val prompt = builder.buildTalkPrompt(
+            session = session,
+            npc = npcDefinition(),
+            playerMessage = "Eu preciso saber onde estou.",
+            lore = emptyList(),
+        )
+
+        assertContains(prompt, "Use these notes only for continuity. Do not repeat them verbatim.")
+        assertContains(prompt, "- Viajante lembrou: quero passar")
+        assertContains(prompt, "- The Sentinel lembrou: Nao posso permitir. Entao diga onde estou.")
+        assertFalse(prompt.contains("player:"))
+        assertFalse(prompt.contains("The Sentinel:"))
     }
 
     private fun session() = GameSession(

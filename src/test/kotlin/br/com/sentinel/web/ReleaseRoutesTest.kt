@@ -14,10 +14,12 @@ import br.com.sentinel.npc.NpcCatalog
 import org.junit.jupiter.api.Test
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
-import org.springframework.test.web.servlet.setup.MockMvcBuilders
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import org.springframework.test.web.servlet.setup.MockMvcBuilders
 
 class ReleaseRoutesTest {
     private val mockMvc: MockMvc = MockMvcBuilders.standaloneSetup(controller()).build()
@@ -37,6 +39,15 @@ class ReleaseRoutesTest {
     fun `runtime lore reindex endpoint is removed`() {
         mockMvc.perform(post("/api/lore/reindex"))
             .andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `conversation page uses attack mode selector instead of separate attack form`() {
+        mockMvc.perform(get("/conversation/sentinel"))
+            .andExpect(status().isOk)
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("""id="chat-form"""")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("""id="attack-mode"""")))
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("""id="attack-form""""))))
     }
 
     private fun controller(): ChatController {

@@ -165,8 +165,7 @@ button:disabled {
 }
 
 #start-session,
-.chat-form button,
-.attack-form button {
+.chat-form > button {
     min-height: 48px;
     border-radius: 6px;
     padding: 0 18px;
@@ -264,7 +263,7 @@ button:disabled {
     min-height: calc(100vh - 28px);
     margin: 14px auto;
     display: grid;
-    grid-template-rows: auto 1fr auto auto auto;
+    grid-template-rows: auto 1fr auto auto;
     gap: 12px;
     padding: clamp(14px, 3vw, 28px);
     border: 1px solid var(--line);
@@ -358,15 +357,13 @@ button:disabled {
     visibility: hidden;
 }
 
-.chat-form,
-.attack-form {
+.chat-form {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr auto auto;
     gap: 10px;
 }
 
-.chat-form input,
-.attack-form input {
+.chat-form input {
     min-height: 48px;
     border: 1px solid rgba(49, 39, 31, 0.26);
     border-radius: 6px;
@@ -374,7 +371,31 @@ button:disabled {
     background: rgba(255, 255, 255, 0.62);
 }
 
-.attack-form button {
+.mode-toggle {
+    display: flex;
+    min-height: 48px;
+    overflow: hidden;
+    border: 1px solid rgba(49, 39, 31, 0.26);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.42);
+}
+
+.mode-button {
+    min-height: 46px;
+    border: 0;
+    border-radius: 0;
+    padding: 0 14px;
+    color: rgba(49, 39, 31, 0.76);
+    background: transparent;
+    font-weight: 800;
+}
+
+.mode-button:hover:not(:disabled) {
+    color: var(--paper-strong);
+}
+
+.mode-button.active {
+    color: var(--paper-strong);
     background: var(--wine);
 }
 
@@ -391,8 +412,7 @@ button:disabled {
 
 @media (max-width: 760px) {
     .attribute-grid,
-    .chat-form,
-    .attack-form {
+    .chat-form {
         grid-template-columns: 1fr;
     }
 

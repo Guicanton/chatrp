@@ -85,17 +85,23 @@ object ConversationPage {
                             placeholder = "Fale com ${npc.name}..."
                             autoComplete = "off"
                         }
-                        button(type = ButtonType.submit) { +"Enviar" }
-                    }
-                    form(method = FormMethod.post) {
-                        id = "attack-form"
-                        classes = setOf("attack-form")
-                        input(type = InputType.text, name = "flavor") {
-                            id = "attack-flavor"
-                            placeholder = "Ataque: golpe de espada, fogo, punho..."
-                            autoComplete = "off"
+                        div {
+                            classes = setOf("mode-toggle")
+                            attributes["aria-label"] = "Modo da mensagem"
+                            button(type = ButtonType.button) {
+                                id = "talk-mode"
+                                classes = setOf("mode-button", "active")
+                                attributes["data-mode"] = "talk"
+                                +"Falar"
+                            }
+                            button(type = ButtonType.button) {
+                                id = "attack-mode"
+                                classes = setOf("mode-button")
+                                attributes["data-mode"] = "attack"
+                                +"Atacar"
+                            }
                         }
-                        button(type = ButtonType.submit) { +"Atacar" }
+                        button(type = ButtonType.submit) { +"Enviar" }
                     }
                 }
                 script(src = "/scripts/chat.js") {}

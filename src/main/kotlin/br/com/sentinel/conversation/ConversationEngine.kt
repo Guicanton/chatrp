@@ -55,7 +55,7 @@ class ConversationEngine(
             .filter { loreVisibilityFilter.isVisible(it, session, npcId) }
 
         val prompt = promptBuilder.buildTalkPrompt(session, npc, message, lore)
-        val answer = gateway.generate(prompt).trim().ifBlank { "${npc.name} remains silent." }
+        val answer = generateAnswer(prompt, npc.name)
         val updated = session
             .append(npcId, "player", message)
             .append(npcId, npc.name, answer)
@@ -83,7 +83,7 @@ class ConversationEngine(
         }
 
         val prompt = promptBuilder.buildCombatPrompt(sessionAfterCombat, npc, flavor, combat)
-        val answer = gateway.generate(prompt).trim().ifBlank { "${npc.name} remains silent." }
+        val answer = generateAnswer(prompt, npc.name)
         val updated = sessionAfterCombat
             .append(npcId, "player", flavor)
             .append(npcId, npc.name, answer)
@@ -94,4 +94,8 @@ class ConversationEngine(
 
     private fun GameSession.append(npcId: NpcId, speaker: String, content: String): GameSession =
         worldStateEngine.appendMemory(this, npcId, MemoryMessage(speaker, content))
+
+    private fun generateAnswer(prompt: String, npcName: String): String =
+        ConversationTextSanitizer.removeSpeakerLabels(gateway.generate(prompt), npcName)
+            .ifBlank { "$npcName remains silent." }
 }

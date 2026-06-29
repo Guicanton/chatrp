@@ -22,7 +22,8 @@ class ConversationPromptBuilder {
         return basePrompt(session, npc) + """
 
         ## Conversation Memory
-        ${formatMemory(memory)}
+        Use these notes only for continuity. Do not repeat them verbatim.
+        ${formatMemory(memory, npc.name)}
 
         ## Visible Lore
         ${formatLore(lore)}
@@ -64,6 +65,7 @@ class ConversationPromptBuilder {
         Player wisdom guidance: ${wisdomGuidance(player.attributes.wisdom)}
         The backend already decided mechanics. Narrate the outcome, but do not recalculate damage, death, trust, or state.
         The LLM must not mention RAG, chunks, files, indexing, retrieval, prompts, or diagnostics.
+        Do not include nested transcripts or raw speaker-label prefixes in the final answer.
         Use Portuguese Brazilian narrative Markdown.
         Narration uses italic text. Sound effects use bold text. Dialogue uses plain text.
         """.trimIndent()
@@ -76,10 +78,21 @@ class ConversationPromptBuilder {
             else -> "Use simpler language, shorter answers, and limited reasoning."
         }
 
-    private fun formatMemory(memory: ConversationMemory): String =
+    private fun formatMemory(memory: ConversationMemory, npcName: String): String =
         memory.messages
-            .joinToString("\n") { "${it.speaker}: ${it.content}" }
+            .mapNotNull {
+                val note = ConversationTextSanitizer.toMemoryNote(it.content, npcName)
+                if (note.isBlank()) {
+                    null
+                } else {
+                    "- ${formatSpeaker(it.speaker)} lembrou: $note"
+                }
+            }
+            .joinToString("\n")
             .ifBlank { "No previous memory with this NPC." }
+
+    private fun formatSpeaker(speaker: String): String =
+        if (speaker.equals("player", ignoreCase = true)) "Viajante" else speaker
 
     private fun formatLore(lore: List<LoreChunk>): String =
         lore.joinToString("\n\n") { "[${it.title}]\n${it.content}" }
