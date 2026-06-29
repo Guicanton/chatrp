@@ -4,6 +4,7 @@ work/gradle/
 !gradle/wrapper/gradle-wrapper.jar
 .idea/
 .kotlin/
+.worktrees/
 
 *.log
 *.tmp
