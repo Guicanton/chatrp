@@ -31,22 +31,22 @@ class SentinelPromptBuilderTest {
     }
 
     @Test
-    fun `keeps rag answers concise unless the user asks for depth`() {
+    fun `hides internal retrieval details when there is no lore`() {
         val builder = SentinelPromptBuilder()
 
         val prompt = builder.build("Como funciona seu RAG?", emptyList())
 
-        assertContains(prompt, "Se a pergunta for sobre RAG, mantenha o tom singelo e pratico")
-        assertContains(prompt, "Mantenha a resposta curta por padrao")
+        assertContains(prompt, "Nunca explique o seu processo interno.")
+        assertContains(prompt, "sem mencionar memoria, arquivos ou recuperacao de contexto")
     }
 
     @Test
-    fun `allows deeper answers only when the user asks for more detail`() {
+    fun `keeps answers simple and elegant when no lore is recovered`() {
         val builder = SentinelPromptBuilder()
 
         val prompt = builder.build("Explique com mais detalhe o que existe atras do portao", emptyList())
 
-        assertContains(prompt, "Quando o usuario pedir mais detalhes")
-        assertContains(prompt, "pode expandir a resposta com mais profundidade")
+        assertContains(prompt, "Use markdown apenas quando ajudar a leitura")
+        assertContains(prompt, "mantenha a resposta simples e elegante")
     }
 }
