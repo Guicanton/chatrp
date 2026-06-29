@@ -1,0 +1,104 @@
+package br.com.sentinel.web
+
+import br.com.sentinel.npc.NpcDefinition
+import kotlinx.html.ButtonType
+import kotlinx.html.FormMethod
+import kotlinx.html.InputType
+import kotlinx.html.a
+import kotlinx.html.body
+import kotlinx.html.button
+import kotlinx.html.classes
+import kotlinx.html.div
+import kotlinx.html.form
+import kotlinx.html.h1
+import kotlinx.html.head
+import kotlinx.html.html
+import kotlinx.html.id
+import kotlinx.html.input
+import kotlinx.html.lang
+import kotlinx.html.link
+import kotlinx.html.main
+import kotlinx.html.meta
+import kotlinx.html.p
+import kotlinx.html.script
+import kotlinx.html.span
+import kotlinx.html.stream.createHTML
+import kotlinx.html.title
+
+object ConversationPage {
+    fun render(npc: NpcDefinition): String =
+        "<!doctype html>\n" + createHTML().html {
+            lang = "pt-BR"
+            head {
+                meta { charset = "UTF-8" }
+                meta {
+                    name = "viewport"
+                    content = "width=device-width, initial-scale=1.0"
+                }
+                title("The Sentry - ${npc.name}")
+                link(rel = "stylesheet", href = "/styles/sentinel.css")
+            }
+            body {
+                main {
+                    id = "conversation"
+                    classes = setOf("conversation-screen")
+                    attributes["data-npc-id"] = npc.id.value
+                    div {
+                        classes = setOf("conversation-header")
+                        a(href = "/npcs") {
+                            classes = setOf("back-link")
+                            +"Voltar ao mapa"
+                        }
+                        div {
+                            span {
+                                classes = setOf("eyebrow")
+                                +npc.location
+                            }
+                            h1 { +npc.name }
+                            p {
+                                classes = setOf("screen-copy")
+                                +"A conversa pertence somente a este encontro."
+                            }
+                        }
+                    }
+                    div {
+                        id = "messages"
+                        classes = setOf("messages", "narrative-messages")
+                        div {
+                            classes = setOf("message", "sentinel")
+                            div {
+                                classes = setOf("message-markdown")
+                                +"*${npc.name} observa sua chegada em silêncio.*"
+                            }
+                        }
+                    }
+                    div {
+                        id = "loader"
+                        classes = setOf("loader", "hidden")
+                        span { +"As palavras tomam forma..." }
+                    }
+                    form(method = FormMethod.post) {
+                        id = "chat-form"
+                        classes = setOf("chat-form")
+                        input(type = InputType.text, name = "message") {
+                            id = "message"
+                            placeholder = "Fale com ${npc.name}..."
+                            autoComplete = "off"
+                        }
+                        button(type = ButtonType.submit) { +"Enviar" }
+                    }
+                    form(method = FormMethod.post) {
+                        id = "attack-form"
+                        classes = setOf("attack-form")
+                        input(type = InputType.text, name = "flavor") {
+                            id = "attack-flavor"
+                            placeholder = "Ataque: golpe de espada, fogo, punho..."
+                            autoComplete = "off"
+                        }
+                        button(type = ButtonType.submit) { +"Atacar" }
+                    }
+                }
+                script(src = "/scripts/chat.js") {}
+            }
+        }
+}

@@ -14,6 +14,10 @@ java {
     }
 }
 
+springBoot {
+    mainClass.set("br.com.sentinel.SentinelApplicationKt")
+}
+
 kotlin {
     compilerOptions {
         freeCompilerArgs.add("-Xjsr305=strict")

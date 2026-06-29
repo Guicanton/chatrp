@@ -1,8 +1,6 @@
-const form = document.querySelector("#chat-form");
-const input = document.querySelector("#message");
-const messages = document.querySelector("#messages");
-const loader = document.querySelector("#loader");
-const reindex = document.querySelector("#reindex");
+const sessionKey = "sentinel.sessionId";
+
+const $ = (selector) => document.querySelector(selector);
 
 const escapeHtml = (value) =>
     value
@@ -19,40 +17,104 @@ const renderMarkdown = (value) => {
         .replace(/^## (.*)$/gm, "<h2>$1</h2>")
         .replace(/`([^`]+)`/g, "<code>$1</code>")
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>")
         .split(/\n{2,}/)
         .map((block) => {
-            if (block.startsWith("<h2>") || block.startsWith("<h3>")) {
-                return block;
-            }
+            if (block.startsWith("<h2>") || block.startsWith("<h3>")) return block;
 
             const lines = block.split("\n");
-            const listItems = lines.filter((line) => /^- /.test(line) || /^> ?- /.test(line));
+            const listItems = lines.filter((line) => /^- /.test(line));
             if (listItems.length > 0 && listItems.length === lines.length) {
-                return `<blockquote><ul>${listItems
-                    .map((line) => `<li>${line.replace(/^> ?- /, "").replace(/^- /, "")}</li>`)
-                    .join("")}</ul></blockquote>`;
+                return `<ul>${listItems.map((line) => `<li>${line.replace(/^- /, "")}</li>`).join("")}</ul>`;
             }
 
             if (/^>/.test(lines[0])) {
-                return `<blockquote>${lines
-                    .map((line) => line.replace(/^> ?/, ""))
-                    .join("<br>")}</blockquote>`;
+                return `<blockquote>${lines.map((line) => line.replace(/^> ?/, "")).join("<br>")}</blockquote>`;
             }
 
             return `<p>${block.replaceAll("\n", "<br>")}</p>`;
         })
         .join("");
 
-    return blocks
-        .replace(/<blockquote>\s*<ul>/g, '<blockquote><ul class="quote-list">')
-        .replace(/<blockquote>/g, '<blockquote class="quote-block">');
+    return blocks;
+};
+
+const setupCharacterCreation = () => {
+    const form = $("#character-form");
+    if (!form) return;
+
+    const fields = ["attack", "defense", "agility", "wisdom"].map((id) => $(`#${id}`));
+    const name = $("#character-name");
+    const remaining = $("#remaining-points");
+    const message = $("#creation-message");
+    const button = $("#start-session");
+
+    const update = () => {
+        const total = fields.reduce((sum, field) => sum + Number(field.value || 0), 0);
+        const left = 10 - total;
+        remaining.textContent = String(left);
+        button.disabled = total !== 10 || !name.value.trim();
+        message.textContent = total === 10 ? "A jornada pode comecar." : "Distribua exatamente 10 pontos.";
+        message.classList.toggle("ready", total === 10);
+    };
+
+    [...fields, name].forEach((field) => field.addEventListener("input", update));
+    update();
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (button.disabled) return;
+
+        button.disabled = true;
+        const payload = {
+            name: name.value.trim(),
+            attack: Number($("#attack").value || 0),
+            defense: Number($("#defense").value || 0),
+            agility: Number($("#agility").value || 0),
+            wisdom: Number($("#wisdom").value || 0),
+        };
+
+        try {
+            const response = await fetch("/api/session", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            });
+            if (!response.ok) throw new Error("session failed");
+            const created = await response.json();
+            sessionStorage.setItem(sessionKey, created.sessionId);
+            window.location.href = "/npcs";
+        } catch {
+            message.textContent = "A linha do tempo nao se firmou. Revise seus atributos.";
+            button.disabled = false;
+        }
+    });
+};
+
+const setupNpcSelection = () => {
+    const cards = document.querySelectorAll(".npc-card");
+    if (cards.length === 0) return;
+
+    cards.forEach((card) => {
+        card.addEventListener("click", async (event) => {
+            const sessionId = sessionStorage.getItem(sessionKey);
+            if (!sessionId) {
+                event.preventDefault();
+                window.location.href = "/";
+                return;
+            }
+
+            event.preventDefault();
+            const npcId = card.dataset.npcId;
+            await fetch(`/api/session/${sessionId}/npc/${npcId}/select`, { method: "POST" });
+            window.location.href = card.href;
+        });
+    });
 };
 
 const appendMessage = (role, content) => {
-    const emptyWelcome = messages.querySelector(".sentinel");
-    if (messages.children.length === 1 && emptyWelcome?.textContent.includes("A vigilia comeca")) {
-        messages.innerHTML = "";
-    }
+    const messages = $("#messages");
+    if (!messages) return;
 
     const wrapper = document.createElement("div");
     wrapper.className = `message ${role}`;
@@ -67,49 +129,77 @@ const appendMessage = (role, content) => {
 };
 
 const setLoading = (state) => {
-    loader.classList.toggle("hidden", !state);
-    input.disabled = state;
-    form.querySelector("button").disabled = state;
+    const loader = $("#loader");
+    if (loader) loader.classList.toggle("hidden", !state);
+    document.querySelectorAll("form button, form input").forEach((node) => {
+        node.disabled = state;
+    });
 };
 
-form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const message = input.value.trim();
-    if (!message) return;
+const sendConversationAction = async (npcId, endpoint, payload) => {
+    const sessionId = sessionStorage.getItem(sessionKey);
+    if (!sessionId) {
+        window.location.href = "/";
+        return;
+    }
 
-    appendMessage("user", message);
-    input.value = "";
     setLoading(true);
-
     try {
-        const response = await fetch("/api/chat", {
+        const response = await fetch(`/api/session/${sessionId}/npc/${npcId}/${endpoint}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ message }),
+            body: JSON.stringify(payload),
         });
-        const payload = await response.json();
-        appendMessage("sentinel", payload.answer ?? "O Sentinela nao encontrou palavras.");
+        if (!response.ok) throw new Error("conversation failed");
+        const body = await response.json();
+        appendMessage("sentinel", body.answer ?? "*Silencio.*");
+        if (body.sessionEnded) {
+            sessionStorage.removeItem(sessionKey);
+            appendMessage("sentinel", "*A linha do tempo se desfaz. Um novo inicio aguarda.*");
+        }
     } catch {
-        appendMessage("sentinel", "A ponte ate o oraculo local falhou. Verifique se a aplicacao continua ativa.");
+        appendMessage("sentinel", "*A voz se perde por um instante.*");
     } finally {
         setLoading(false);
-        input.focus();
+        $("#message")?.focus();
     }
-});
+};
 
-reindex.addEventListener("click", async () => {
-    reindex.disabled = true;
-    try {
-        const response = await fetch("/api/lore/reindex", { method: "POST" });
-        const snapshot = await response.json();
-        appendMessage("sentinel", `## Indice refeito\n\nLore carregada: **${snapshot.sources}** fontes e **${snapshot.chunks}** trechos.`);
-    } catch {
-        appendMessage("sentinel", "Nao consegui reindexar a lore agora.");
-    } finally {
-        reindex.disabled = false;
-    }
-});
+const setupConversation = () => {
+    const shell = $("#conversation");
+    if (!shell) return;
 
-document.querySelectorAll(".message-markdown").forEach((node) => {
-    node.innerHTML = renderMarkdown(node.textContent);
-});
+    const npcId = shell.dataset.npcId;
+    const chatForm = $("#chat-form");
+    const attackForm = $("#attack-form");
+
+    chatForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const input = $("#message");
+        const message = input.value.trim();
+        if (!message) return;
+
+        appendMessage("user", message);
+        input.value = "";
+        await sendConversationAction(npcId, "talk", { message });
+    });
+
+    attackForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const input = $("#attack-flavor");
+        const flavor = input.value.trim();
+        if (!flavor) return;
+
+        appendMessage("user", `**Ataque:** ${flavor}`);
+        input.value = "";
+        await sendConversationAction(npcId, "attack", { flavor });
+    });
+
+    document.querySelectorAll(".message-markdown").forEach((node) => {
+        node.innerHTML = renderMarkdown(node.textContent);
+    });
+};
+
+setupCharacterCreation();
+setupNpcSelection();
+setupConversation();

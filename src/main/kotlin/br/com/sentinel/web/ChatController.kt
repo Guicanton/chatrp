@@ -25,14 +25,7 @@ class ChatController(
     private val worldStateEngine: WorldStateEngine = WorldStateEngine(),
 ) {
     @GetMapping("/", produces = [MediaType.TEXT_HTML_VALUE])
-    fun home(): String =
-        """
-        <!doctype html>
-        <html lang="pt-BR">
-        <head><meta charset="UTF-8"><title>The Sentry</title></head>
-        <body><main id="character-creation"></main></body>
-        </html>
-        """.trimIndent()
+    fun home(): String = CharacterCreationPage.render()
 
     @PostMapping("/api/session")
     fun createSession(@RequestBody request: CreateSessionRequest): CreateSessionResponse {
@@ -50,8 +43,11 @@ class ChatController(
         return CreateSessionResponse(session.id.value)
     }
 
-    @GetMapping("/npcs")
-    fun npcs() = npcCatalog.all()
+    @GetMapping("/npcs", produces = [MediaType.TEXT_HTML_VALUE])
+    fun npcs(): String = NpcSelectionPage.render(npcCatalog.all())
+
+    @GetMapping("/api/npcs")
+    fun npcList() = npcCatalog.all()
 
     @PostMapping("/api/session/{sessionId}/npc/{npcId}/select")
     fun selectNpc(
@@ -65,13 +61,7 @@ class ChatController(
 
     @GetMapping("/conversation/{npcId}", produces = [MediaType.TEXT_HTML_VALUE])
     fun conversation(@PathVariable npcId: String): String =
-        """
-        <!doctype html>
-        <html lang="pt-BR">
-        <head><meta charset="UTF-8"><title>The Sentry</title></head>
-        <body><main id="conversation" data-npc-id="$npcId"></main></body>
-        </html>
-        """.trimIndent()
+        ConversationPage.render(npcCatalog.find(NpcId(npcId)))
 
     @PostMapping("/api/session/{sessionId}/npc/{npcId}/talk")
     fun talk(
