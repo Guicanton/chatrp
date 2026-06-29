@@ -1,0 +1,9 @@
+.gradle/
+build/
+work/gradle/
+!gradle/wrapper/gradle-wrapper.jar
+.idea/
+.kotlin/
+
+*.log
+*.tmp
