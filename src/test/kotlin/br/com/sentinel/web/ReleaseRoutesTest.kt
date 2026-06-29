@@ -1,0 +1,67 @@
+package br.com.sentinel.web
+
+import br.com.sentinel.ai.ChatGateway
+import br.com.sentinel.conversation.ConversationEngine
+import br.com.sentinel.conversation.ConversationPlanner
+import br.com.sentinel.conversation.ConversationPromptBuilder
+import br.com.sentinel.game.rpg.RpgEngine
+import br.com.sentinel.game.session.CaffeineGameSessionRepository
+import br.com.sentinel.game.session.CharacterCreationService
+import br.com.sentinel.game.world.WorldStateEngine
+import br.com.sentinel.lore.InMemoryLoreStore
+import br.com.sentinel.lore.LoreVisibilityFilter
+import br.com.sentinel.npc.NpcCatalog
+import org.junit.jupiter.api.Test
+import org.springframework.http.MediaType
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.setup.MockMvcBuilders
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+
+class ReleaseRoutesTest {
+    private val mockMvc: MockMvc = MockMvcBuilders.standaloneSetup(controller()).build()
+
+    @Test
+    fun `creates session through release api`() {
+        mockMvc.perform(
+            post("/api/session")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"name":"Ayla","attack":3,"defense":2,"agility":1,"wisdom":4}"""),
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.sessionId").exists())
+    }
+
+    @Test
+    fun `runtime lore reindex endpoint is removed`() {
+        mockMvc.perform(post("/api/lore/reindex"))
+            .andExpect(status().isNotFound)
+    }
+
+    private fun controller(): ChatController {
+        val repository = CaffeineGameSessionRepository()
+        val npcCatalog = NpcCatalog()
+        val gateway = object : ChatGateway {
+            override fun generate(prompt: String): String = "narrative answer"
+        }
+        val conversationEngine = ConversationEngine(
+            repository = repository,
+            npcCatalog = npcCatalog,
+            loreStore = InMemoryLoreStore(maxChunks = 5),
+            loreVisibilityFilter = LoreVisibilityFilter(),
+            planner = ConversationPlanner(),
+            promptBuilder = ConversationPromptBuilder(),
+            rpgEngine = RpgEngine(),
+            worldStateEngine = WorldStateEngine(),
+            gateway = gateway,
+        )
+
+        return ChatController(
+            characterCreationService = CharacterCreationService(npcCatalog),
+            repository = repository,
+            npcCatalog = npcCatalog,
+            conversationEngine = conversationEngine,
+        )
+    }
+}

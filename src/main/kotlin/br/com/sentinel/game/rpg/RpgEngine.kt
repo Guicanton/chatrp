@@ -5,7 +5,9 @@ import br.com.sentinel.game.session.Life
 import br.com.sentinel.game.session.NpcState
 import br.com.sentinel.game.session.NpcStatus
 import br.com.sentinel.game.session.PlayerCharacter
+import org.springframework.stereotype.Component
 
+@Component
 class RpgEngine {
     fun resolveAttack(
         attacker: CharacterAttributes,

@@ -7,7 +7,9 @@ import br.com.sentinel.game.session.NpcId
 import br.com.sentinel.game.session.NpcStatus
 import br.com.sentinel.game.session.SessionLifecycle
 import br.com.sentinel.game.session.TrustLevel
+import org.springframework.stereotype.Component
 
+@Component
 class WorldStateEngine {
     fun selectNpc(session: GameSession, npcId: NpcId): GameSession {
         require(session.player != null) { "A player character is required before selecting an NPC." }
