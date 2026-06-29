@@ -1,3 +1,15 @@
+---
+type: lore
+id: sentinel-ultimo-habitante
+title: O Santuario do Descanso Eterno
+npcId: sentinel
+visibility: public
+minTrust: 60
+tags:
+  - sanctuary
+  - creature
+---
+
 # O Santuário do Descanso Eterno
 
 O que repousa além do portão de ferro não é mais uma ameaça, mas uma relíquia viva de uma era esquecida. É o último de sua estirpe.

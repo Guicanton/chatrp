@@ -1,3 +1,15 @@
+---
+type: lore
+id: sentinel-vigilia
+title: O Posto de Vigia e o Dever do Sentinela
+npcId: sentinel
+visibility: public
+minTrust: 0
+tags:
+  - gate
+  - duty
+---
+
 # O Posto de Vigia e o Dever do Sentinela
 
 O Sentinela foi vinculado a este portal de ferro escuro há incontáveis eras. Seu dever não é impedir o comércio ou o diálogo, mas garantir o isolamento absoluto do que jaz no Santuário Interno.

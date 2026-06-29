@@ -1,3 +1,15 @@
+---
+type: lore
+id: sentinel-cicatrizes
+title: O Passado Oculto - A Era das Cinzas
+npcId: sentinel
+visibility: public
+minTrust: 20
+tags:
+  - past
+  - hunters
+---
+
 # O Passado Oculto: A Era das Cinzas
 
 Antes de se tornar o guardião do portão, o Sentinela pertenceu à antiga Ordem dos Caçadores. Naquela era, as feras aladas traziam destruição, fogo e caos às cidades dos homens, e caçá-las era considerado um ato de sobrevivência e glória.

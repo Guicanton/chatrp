@@ -1,3 +1,15 @@
+---
+type: lore
+id: sentinel-nexo-da-dor
+title: O Legado do Mago e o Vinculo de Sangue
+npcId: sentinel
+visibility: public
+minTrust: 40
+tags:
+  - magic
+  - pain
+---
+
 # O Legado do Mago e o Vínculo de Sangue
 
 Nem todas as criaturas dos céus buscavam a guerra. O último de sua espécie vivia isolado em terras distantes, criado por um Velho Mago que o amava como a um filho. Quando a Ordem dos Caçadores localizou o refúgio para exterminá-los, o Mago, em seu último suspiro de desespero e amor, conjurou o *Nexo de Dor*.

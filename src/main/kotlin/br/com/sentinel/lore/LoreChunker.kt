@@ -5,8 +5,8 @@ import org.springframework.stereotype.Component
 
 @Component
 class LoreChunker(
-    @Value("\${sentinel.lore.chunk-size:900}") private val chunkSize: Int,
-    @Value("\${sentinel.lore.overlap:140}") private val overlap: Int,
+    @Value("\${sentinel.lore.chunk-size:900}") private val chunkSize: Int = 900,
+    @Value("\${sentinel.lore.overlap:140}") private val overlap: Int = 140,
 ) {
 
     fun chunk(document: LoreDocument): List<LoreChunk> {
@@ -32,6 +32,7 @@ class LoreChunker(
                     sourcePath = document.path,
                     content = sub,
                     ordinal = ordinal,
+                    metadata = document.metadata,
                 )
                 ordinal++
             }

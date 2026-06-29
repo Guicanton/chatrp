@@ -20,6 +20,14 @@ kotlin {
     }
 }
 
+sourceSets {
+    main {
+        resources {
+            srcDir(layout.buildDirectory.dir("generated-resources/lore"))
+        }
+    }
+}
+
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-jackson")
@@ -34,5 +42,19 @@ dependencies {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+}
+
+tasks.register<JavaExec>("indexLore") {
+    dependsOn(tasks.named("compileKotlin"))
+    mainClass.set("br.com.sentinel.lore.LoreIndexGeneratorKt")
+    classpath = files(layout.buildDirectory.dir("classes/kotlin/main")) + configurations.runtimeClasspath.get()
+    args(
+        layout.projectDirectory.dir("lore").asFile.absolutePath,
+        layout.buildDirectory.file("generated-resources/lore/generated/lore-index.json").get().asFile.absolutePath,
+    )
+}
+
+tasks.named("processResources") {
+    dependsOn("indexLore")
 }
 

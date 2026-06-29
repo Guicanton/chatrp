@@ -1,3 +1,15 @@
+---
+type: npc
+id: sentinel
+title: O Sentinela do Portao
+npcId: sentinel
+visibility: public
+minTrust: 0
+tags:
+  - gate
+  - sentinel
+---
+
 # O Sentinela do Portao
 
 No limite norte do vale existe um portao antigo, erguido com pedra mel e ferro escurecido. Ele nao protege um castelo: protege a passagem para a memoria das eras.
