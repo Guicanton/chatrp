@@ -1,0 +1,73 @@
+package br.com.sentinel.game.rpg
+
+import br.com.sentinel.game.session.CharacterAttributes
+import br.com.sentinel.game.session.Life
+import br.com.sentinel.game.session.NpcState
+import br.com.sentinel.game.session.NpcStatus
+import br.com.sentinel.game.session.PlayerCharacter
+
+class RpgEngine {
+    fun resolveAttack(
+        attacker: CharacterAttributes,
+        defender: CharacterAttributes,
+        defenderLife: Life,
+        flavor: String? = null,
+    ): AttackResult {
+        val dodged = defender.agility > attacker.attack
+        val damage = if (dodged) {
+            0
+        } else {
+            (attacker.attack - defender.defense).coerceAtLeast(0)
+        }
+        val remainingLife = Life((defenderLife.value - damage).coerceAtLeast(0))
+
+        return AttackResult(
+            flavor = flavor?.trim()?.ifBlank { null },
+            dodged = dodged,
+            damage = damage,
+            remainingLife = remainingLife,
+        )
+    }
+
+    fun playerAttacks(player: PlayerCharacter, npc: NpcState, flavor: String): CombatResult {
+        require(npc.status == NpcStatus.ALIVE) { "Dead NPCs cannot be attacked." }
+
+        val playerAttack = resolveAttack(
+            attacker = player.attributes,
+            defender = npc.attributes,
+            defenderLife = npc.life,
+            flavor = flavor,
+        )
+        val npcAfterAttack = npc.copy(
+            life = playerAttack.remainingLife,
+            status = if (playerAttack.remainingLife.value <= 0) NpcStatus.DEAD else NpcStatus.ALIVE,
+        )
+
+        if (npcAfterAttack.status == NpcStatus.DEAD) {
+            return CombatResult(
+                playerAttack = playerAttack,
+                npcCounterattack = null,
+                updatedPlayer = player,
+                updatedNpc = npcAfterAttack,
+                npcDied = true,
+                playerDied = false,
+            )
+        }
+
+        val counterattack = resolveAttack(
+            attacker = npc.attributes,
+            defender = player.attributes,
+            defenderLife = player.life,
+        )
+        val updatedPlayer = player.copy(life = counterattack.remainingLife)
+
+        return CombatResult(
+            playerAttack = playerAttack,
+            npcCounterattack = counterattack,
+            updatedPlayer = updatedPlayer,
+            updatedNpc = npcAfterAttack,
+            npcDied = false,
+            playerDied = updatedPlayer.life.value <= 0,
+        )
+    }
+}
