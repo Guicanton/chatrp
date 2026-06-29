@@ -23,6 +23,8 @@ class CharacterCreationServiceTest {
         assertEquals("Ayla", session.player?.name)
         assertEquals(20, session.player?.life?.value)
         assertEquals(10, session.player?.attributes?.total)
+        assertEquals(100, session.npcs.getValue(NpcId("sentinel")).life.value)
+        assertEquals(30, session.trust.getValue(NpcId("sentinel")).value)
     }
 
     @Test

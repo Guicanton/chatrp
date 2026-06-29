@@ -1,5 +1,7 @@
 package br.com.sentinel.game.session
 
+import br.com.sentinel.npc.NpcCatalog
+import org.springframework.stereotype.Service
 import java.util.UUID
 
 data class CharacterCreationRequest(
@@ -10,7 +12,10 @@ data class CharacterCreationRequest(
     val wisdom: Int,
 )
 
-class CharacterCreationService {
+@Service
+class CharacterCreationService(
+    private val npcCatalog: NpcCatalog = NpcCatalog(),
+) {
     fun createSession(request: CharacterCreationRequest): GameSession {
         val name = request.name.trim()
         require(name.isNotBlank()) { "Character name cannot be blank." }
@@ -27,12 +32,24 @@ class CharacterCreationService {
         }
         require(attributes.total == 10) { "Character attributes must use exactly 10 points." }
 
+        val npcs = npcCatalog.all().associate { definition ->
+            definition.id to NpcState(
+                id = definition.id,
+                life = Life(100),
+                attributes = definition.attributes,
+                status = NpcStatus.ALIVE,
+            )
+        }
+        val trust = npcCatalog.all().associate { definition ->
+            definition.id to TrustLevel(definition.initialTrust.coerceIn(0, 100))
+        }
+
         return GameSession(
             id = SessionId(UUID.randomUUID().toString()),
             player = PlayerCharacter(name = name, life = Life(20), attributes = attributes),
-            npcs = emptyMap(),
+            npcs = npcs,
             memories = emptyMap(),
-            trust = emptyMap(),
+            trust = trust,
             worldFlags = emptySet(),
             lifecycle = SessionLifecycle.NPC_SELECTION,
         )
