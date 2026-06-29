@@ -1,6 +1,14 @@
 # The Sentry
 
-Aplicacao Kotlin/Spring Boot para conversar com um LLM local no Ollama usando RAG em memoria sobre arquivos de lore RPG.
+Aplicacao Kotlin/Spring Boot para jogar uma conversa RPG com NPC controlado por IA.
+
+Release 1.0 segue tres telas:
+
+1. Character Creation
+2. NPC Selection
+3. Conversation
+
+Kotlin executa as regras. Markdown define o mundo. O LLM narra a cena.
 
 ## Requisitos
 
@@ -17,14 +25,16 @@ Aplicacao Kotlin/Spring Boot para conversar com um LLM local no Ollama usando RA
 Acesse:
 
 ```text
-http://localhost:8080/chat
+http://localhost:8080/
 ```
 
 ## Lore
 
-Coloque arquivos `.md` ou `.txt` na pasta `lore/`.
+Coloque arquivos Markdown com front matter na pasta `lore/`.
 
-A aplicacao indexa a lore automaticamente na inicializacao. Na tela de chat, use o botao `reindex` para recarregar manualmente os arquivos sem reiniciar.
+Lore e indexada durante o build Gradle. Em runtime, a aplicacao carrega o indice gerado em `build/generated-resources/lore/generated/lore-index.json`.
+
+Ao alterar Markdown em `lore/`, rode o build novamente.
 
 ## Configuracao
 
@@ -32,10 +42,7 @@ As principais configuracoes ficam em `src/main/resources/application.yml`:
 
 - `sentinel.ollama.base-url`
 - `sentinel.ollama.model`
-- `sentinel.lore.directory`
 - `sentinel.lore.max-chunks`
-- `sentinel.lore.chunk-size`
-- `sentinel.lore.overlap`
 
 ## Testes
 
