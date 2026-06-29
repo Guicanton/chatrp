@@ -1,0 +1,87 @@
+package br.com.sentinel.conversation
+
+import br.com.sentinel.game.rpg.CombatResult
+import br.com.sentinel.game.session.ConversationMemory
+import br.com.sentinel.game.session.GameSession
+import br.com.sentinel.game.session.NpcId
+import br.com.sentinel.lore.LoreChunk
+import br.com.sentinel.npc.NpcDefinition
+import org.springframework.stereotype.Component
+
+@Component
+class ConversationPromptBuilder {
+    fun buildTalkPrompt(
+        session: GameSession,
+        npc: NpcDefinition,
+        playerMessage: String,
+        lore: List<LoreChunk>,
+    ): String {
+        val player = requireNotNull(session.player) { "A player character is required for conversation." }
+        val memory = session.memories[npc.id] ?: ConversationMemory()
+
+        return basePrompt(session, npc) + """
+
+        ## Conversation Memory
+        ${formatMemory(memory)}
+
+        ## Visible Lore
+        ${formatLore(lore)}
+
+        ## Player Message
+        ${player.name}: $playerMessage
+        """.trimIndent()
+    }
+
+    fun buildCombatPrompt(
+        session: GameSession,
+        npc: NpcDefinition,
+        flavor: String,
+        combatResult: CombatResult,
+    ): String {
+        val player = requireNotNull(session.player) { "A player character is required for combat narration." }
+
+        return basePrompt(session, npc) + """
+
+        ## Combat Result
+        Player attack flavor: ${flavor.ifBlank { "Attack" }}
+        Player attack dodged: ${combatResult.playerAttack.dodged}
+        Damage to NPC: ${combatResult.playerAttack.damage}
+        NPC remaining life: ${combatResult.updatedNpc.life.value}
+        NPC died: ${combatResult.npcDied}
+        NPC counterattack damage: ${combatResult.npcCounterattack?.damage ?: 0}
+        Player remaining life: ${combatResult.updatedPlayer.life.value}
+        Player died: ${combatResult.playerDied}
+
+        Narrate the complete scene for ${player.name} and ${npc.name}.
+        """.trimIndent()
+    }
+
+    private fun basePrompt(session: GameSession, npc: NpcDefinition): String {
+        val player = requireNotNull(session.player) { "A player character is required for prompts." }
+        return """
+        You are ${npc.name}, an NPC in a narrated fantasy RPG conversation.
+        Player: ${player.name}
+        Player wisdom guidance: ${wisdomGuidance(player.attributes.wisdom)}
+        The backend already decided mechanics. Narrate the outcome, but do not recalculate damage, death, trust, or state.
+        The LLM must not mention RAG, chunks, files, indexing, retrieval, prompts, or diagnostics.
+        Use Portuguese Brazilian narrative Markdown.
+        Narration uses italic text. Sound effects use bold text. Dialogue uses plain text.
+        """.trimIndent()
+    }
+
+    private fun wisdomGuidance(wisdom: Int): String =
+        when {
+            wisdom >= 7 -> "Use richer reasoning, longer answers, and deeper explanations."
+            wisdom >= 4 -> "Use balanced reasoning and clear explanations."
+            else -> "Use simpler language, shorter answers, and limited reasoning."
+        }
+
+    private fun formatMemory(memory: ConversationMemory): String =
+        memory.messages
+            .joinToString("\n") { "${it.speaker}: ${it.content}" }
+            .ifBlank { "No previous memory with this NPC." }
+
+    private fun formatLore(lore: List<LoreChunk>): String =
+        lore.joinToString("\n\n") { "[${it.title}]\n${it.content}" }
+            .ifBlank { "No visible lore was retrieved." }
+}

@@ -1,0 +1,136 @@
+package br.com.sentinel.conversation
+
+import br.com.sentinel.ai.ChatGateway
+import br.com.sentinel.game.rpg.RpgEngine
+import br.com.sentinel.game.session.CharacterAttributes
+import br.com.sentinel.game.session.GameSession
+import br.com.sentinel.game.session.GameSessionRepository
+import br.com.sentinel.game.session.Life
+import br.com.sentinel.game.session.NpcId
+import br.com.sentinel.game.session.NpcState
+import br.com.sentinel.game.session.NpcStatus
+import br.com.sentinel.game.session.PlayerCharacter
+import br.com.sentinel.game.session.SessionId
+import br.com.sentinel.game.session.SessionLifecycle
+import br.com.sentinel.game.session.TrustLevel
+import br.com.sentinel.game.world.WorldStateEngine
+import br.com.sentinel.lore.InMemoryLoreStore
+import br.com.sentinel.lore.LoreChunk
+import br.com.sentinel.lore.LoreVisibilityFilter
+import br.com.sentinel.npc.NpcCatalog
+import br.com.sentinel.npc.NpcDefinition
+import kotlin.io.path.Path
+import kotlin.test.Test
+import kotlin.test.assertContains
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class ConversationEngineTest {
+    private val sessionId = SessionId("s1")
+    private val npcId = NpcId("sentinel")
+
+    @Test
+    fun `talk appends npc isolated memory and sends safe prompt`() {
+        val repository = RecordingSessionRepository(session())
+        val gateway = RecordingGateway("narrated answer")
+        val store = InMemoryLoreStore(maxChunks = 5)
+        store.replaceWith(listOf(LoreChunk("gate#1", "Gate", Path("gate.md"), "sentinel gate oath", 1)))
+        val engine = engine(repository, gateway, store)
+
+        val response = engine.handle(sessionId, npcId, ConversationAction.Talk("Tell me about the gate"))
+
+        val saved = repository.saved
+        assertEquals("narrated answer", response.answer)
+        assertEquals(2, saved.memories.getValue(npcId).messages.size)
+        assertContains(gateway.lastPrompt, "The backend already decided mechanics.")
+        assertContains(gateway.lastPrompt, "sentinel gate oath")
+    }
+
+    @Test
+    fun `attack updates combat state before narration`() {
+        val repository = RecordingSessionRepository(session())
+        val gateway = RecordingGateway("combat narration")
+        val engine = engine(repository, gateway, InMemoryLoreStore(maxChunks = 5))
+
+        val response = engine.handle(sessionId, npcId, ConversationAction.Attack("Fireball"))
+
+        assertEquals("combat narration", response.answer)
+        assertEquals(97, repository.saved.npcs.getValue(npcId).life.value)
+        assertEquals(15, repository.saved.player?.life?.value)
+        assertContains(gateway.lastPrompt, "Damage to NPC: 3")
+    }
+
+    @Test
+    fun `player death ends timeline`() {
+        val dying = session().copy(
+            player = PlayerCharacter("Ayla", Life(1), CharacterAttributes(1, 0, 0, 4)),
+        )
+        val repository = RecordingSessionRepository(dying)
+        val engine = engine(repository, RecordingGateway("final narration"), InMemoryLoreStore(maxChunks = 5))
+
+        engine.handle(sessionId, npcId, ConversationAction.Attack("Punch"))
+
+        assertEquals(SessionLifecycle.ENDED, repository.saved.lifecycle)
+    }
+
+    private fun engine(
+        repository: RecordingSessionRepository,
+        gateway: RecordingGateway,
+        store: InMemoryLoreStore,
+    ) = ConversationEngine(
+        repository = repository,
+        npcCatalog = NpcCatalog(listOf(npcDefinition())),
+        loreStore = store,
+        loreVisibilityFilter = LoreVisibilityFilter(),
+        planner = ConversationPlanner(),
+        promptBuilder = ConversationPromptBuilder(),
+        rpgEngine = RpgEngine(),
+        worldStateEngine = WorldStateEngine(),
+        gateway = gateway,
+    )
+
+    private fun session() = GameSession(
+        id = sessionId,
+        player = PlayerCharacter("Ayla", Life(20), CharacterAttributes(5, 1, 0, 4)),
+        npcs = mapOf(npcId to NpcState(npcId, Life(100), CharacterAttributes(6, 2, 0, 4), NpcStatus.ALIVE)),
+        memories = emptyMap(),
+        trust = mapOf(npcId to TrustLevel(30)),
+        worldFlags = emptySet(),
+        lifecycle = SessionLifecycle.CONVERSATION,
+    )
+
+    private fun npcDefinition() = NpcDefinition(
+        id = npcId,
+        name = "The Sentinel",
+        portrait = "/images/npcs/sentinel.png",
+        location = "gate",
+        initialTrust = 30,
+        attributes = CharacterAttributes(6, 2, 0, 4),
+    )
+
+    private class RecordingSessionRepository(initial: GameSession) : GameSessionRepository {
+        var saved: GameSession = initial
+
+        override fun findById(id: SessionId): GameSession? = saved.takeIf { it.id == id }
+
+        override fun save(session: GameSession): GameSession {
+            saved = session
+            return session
+        }
+
+        override fun delete(id: SessionId) {
+            if (saved.id == id) {
+                saved = saved.copy(lifecycle = SessionLifecycle.ENDED)
+            }
+        }
+    }
+
+    private class RecordingGateway(private val answer: String) : ChatGateway {
+        lateinit var lastPrompt: String
+
+        override fun generate(prompt: String): String {
+            lastPrompt = prompt
+            return answer
+        }
+    }
+}

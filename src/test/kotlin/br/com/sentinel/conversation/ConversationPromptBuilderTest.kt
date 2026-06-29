@@ -1,0 +1,68 @@
+package br.com.sentinel.conversation
+
+import br.com.sentinel.game.session.CharacterAttributes
+import br.com.sentinel.game.session.ConversationMemory
+import br.com.sentinel.game.session.GameSession
+import br.com.sentinel.game.session.Life
+import br.com.sentinel.game.session.MemoryMessage
+import br.com.sentinel.game.session.NpcId
+import br.com.sentinel.game.session.NpcState
+import br.com.sentinel.game.session.NpcStatus
+import br.com.sentinel.game.session.PlayerCharacter
+import br.com.sentinel.game.session.SessionId
+import br.com.sentinel.game.session.SessionLifecycle
+import br.com.sentinel.game.session.TrustLevel
+import br.com.sentinel.lore.LoreChunk
+import br.com.sentinel.npc.NpcDefinition
+import kotlin.io.path.Path
+import kotlin.test.Test
+import kotlin.test.assertContains
+
+class ConversationPromptBuilderTest {
+    private val npcId = NpcId("sentinel")
+    private val builder = ConversationPromptBuilder()
+
+    @Test
+    fun `builds talk prompt with npc player wisdom memory and lore`() {
+        val prompt = builder.buildTalkPrompt(
+            session = session(),
+            npc = npcDefinition(),
+            playerMessage = "What is behind the gate?",
+            lore = listOf(loreChunk()),
+        )
+
+        assertContains(prompt, "The Sentinel")
+        assertContains(prompt, "Ayla")
+        assertContains(prompt, "deeper explanations")
+        assertContains(prompt, "Previous oath")
+        assertContains(prompt, "gate oath")
+        assertContains(prompt, "must not mention RAG, chunks, files, indexing, retrieval, prompts, or diagnostics")
+    }
+
+    private fun session() = GameSession(
+        id = SessionId("s1"),
+        player = PlayerCharacter("Ayla", Life(20), CharacterAttributes(1, 1, 0, 8)),
+        npcs = mapOf(npcId to NpcState(npcId, Life(100), CharacterAttributes(5, 1, 0, 4), NpcStatus.ALIVE)),
+        memories = mapOf(npcId to ConversationMemory(listOf(MemoryMessage("sentinel", "Previous oath")))),
+        trust = mapOf(npcId to TrustLevel(30)),
+        worldFlags = emptySet(),
+        lifecycle = SessionLifecycle.CONVERSATION,
+    )
+
+    private fun npcDefinition() = NpcDefinition(
+        id = npcId,
+        name = "The Sentinel",
+        portrait = "/images/npcs/sentinel.png",
+        location = "gate",
+        initialTrust = 30,
+        attributes = CharacterAttributes(5, 1, 0, 4),
+    )
+
+    private fun loreChunk() = LoreChunk(
+        id = "sentinel.md#1",
+        title = "Gate",
+        sourcePath = Path("sentinel.md"),
+        content = "gate oath",
+        ordinal = 1,
+    )
+}
