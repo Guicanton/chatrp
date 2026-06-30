@@ -49,10 +49,6 @@ object ConversationPage {
                     }
                     div {
                         classes = setOf("conversation-header")
-                        a(href = "/npcs") {
-                            classes = setOf("back-link")
-                            +"Voltar ao mapa"
-                        }
                         div {
                             span {
                                 classes = setOf("eyebrow")

@@ -327,13 +327,6 @@ button:disabled {
     font-size: clamp(2rem, 5vw, 3.8rem);
 }
 
-.back-link {
-    flex: 0 0 auto;
-    color: var(--moss);
-    font-weight: 800;
-    text-decoration: none;
-}
-
 .floating-nav {
     position: fixed;
     top: 18px;

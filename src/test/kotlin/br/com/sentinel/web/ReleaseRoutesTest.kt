@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import kotlin.io.path.Path
 import kotlin.io.path.readText
 import kotlin.test.assertContains
+import kotlin.test.assertEquals
 
 class ReleaseRoutesTest {
     private val mockMvc: MockMvc = MockMvcBuilders.standaloneSetup(controller()).build()
@@ -60,12 +61,17 @@ class ReleaseRoutesTest {
 
     @Test
     fun `conversation page uses attack mode selector instead of separate attack form`() {
-        mockMvc.perform(get("/conversation/sentinel"))
+        val page = mockMvc.perform(get("/conversation/sentinel"))
             .andExpect(status().isOk)
             .andExpect(content().string(org.hamcrest.Matchers.containsString("floating-nav")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("""id="chat-form"""")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("""id="attack-mode"""")))
             .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("""id="attack-form""""))))
+            .andReturn()
+            .response
+            .contentAsString
+
+        assertEquals(1, Regex("""href="/npcs"""").findAll(page).count())
     }
 
     @Test
