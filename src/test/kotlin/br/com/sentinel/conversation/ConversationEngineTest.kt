@@ -3,9 +3,11 @@ package br.com.sentinel.conversation
 import br.com.sentinel.ai.ChatGateway
 import br.com.sentinel.game.rpg.RpgEngine
 import br.com.sentinel.game.session.CharacterAttributes
+import br.com.sentinel.game.session.ConversationMemory
 import br.com.sentinel.game.session.GameSession
 import br.com.sentinel.game.session.GameSessionRepository
 import br.com.sentinel.game.session.Life
+import br.com.sentinel.game.session.MemoryMessage
 import br.com.sentinel.game.session.NpcId
 import br.com.sentinel.game.session.NpcState
 import br.com.sentinel.game.session.NpcStatus
@@ -75,6 +77,29 @@ class ConversationEngineTest {
             "Sim, gosto deste mundo! Você quer explorar suas estradas desconhecidas?",
             response.answer,
         )
+        assertEquals(response.answer, repository.saved.memories.getValue(npcId).messages.last().content)
+    }
+
+    @Test
+    fun `talk removes repeated npc paragraphs already present in memory`() {
+        val repeated = "O Sentinela do Portao observa com calma. Ele nao se move."
+        val repository = RecordingSessionRepository(
+            session().copy(
+                memories = mapOf(npcId to ConversationMemory(listOf(MemoryMessage("The Sentinel", repeated)))),
+            ),
+        )
+        val gateway = RecordingGateway(
+            """
+            $repeated
+
+            Alem do portao ha uma estrada antiga que desce para as ruinas.
+            """.trimIndent(),
+        )
+        val engine = engine(repository, gateway, InMemoryLoreStore(maxChunks = 5))
+
+        val response = engine.handle(sessionId, npcId, ConversationAction.Talk("o que posso explorar?"))
+
+        assertEquals("Alem do portao ha uma estrada antiga que desce para as ruinas.", response.answer)
         assertEquals(response.answer, repository.saved.memories.getValue(npcId).messages.last().content)
     }
 

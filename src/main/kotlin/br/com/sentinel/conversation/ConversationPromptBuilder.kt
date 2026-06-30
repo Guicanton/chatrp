@@ -24,6 +24,7 @@ class ConversationPromptBuilder {
         ## Private Continuity Context
         Private continuity context. Use it silently; never quote it in the answer.
         Continue the latest player intent instead of restarting old topics.
+        Previous NPC wording is intentionally omitted to avoid repetition.
         ${formatMemory(memory, npc.name)}
 
         ## Visible Lore
@@ -68,6 +69,7 @@ class ConversationPromptBuilder {
         The LLM must not mention RAG, chunks, files, indexing, retrieval, prompts, or diagnostics.
         Do not include nested transcripts or raw speaker-label prefixes in the final answer.
         Never write dialogue or decisions for the player.
+        Do not reuse exact sentences, oath lines, greetings, or scene-setting already used before.
         Use Portuguese Brazilian narrative Markdown.
         Narration uses italic text. Sound effects use bold text. Dialogue uses plain text.
         """.trimIndent()
@@ -82,19 +84,20 @@ class ConversationPromptBuilder {
 
     private fun formatMemory(memory: ConversationMemory, npcName: String): String =
         memory.messages
+            .filter { it.speaker.equals("player", ignoreCase = true) }
             .mapNotNull {
                 val note = ConversationTextSanitizer.toMemoryNote(it.content, npcName)
                 if (note.isBlank()) {
                     null
                 } else {
-                    "- ${formatSpeaker(it.speaker)}: $note"
+                    "- ${formatSpeaker()}: $note"
                 }
             }
             .joinToString("\n")
             .ifBlank { "No previous memory with this NPC." }
 
-    private fun formatSpeaker(speaker: String): String =
-        if (speaker.equals("player", ignoreCase = true)) "Previous player intent" else "Previous NPC response"
+    private fun formatSpeaker(): String =
+        "Previous player intent"
 
     private fun formatLore(lore: List<LoreChunk>): String =
         lore.joinToString("\n\n") { "[${it.title}]\n${it.content}" }

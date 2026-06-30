@@ -35,19 +35,22 @@ class ConversationPromptBuilderTest {
         assertContains(prompt, "The Sentinel")
         assertContains(prompt, "Ayla")
         assertContains(prompt, "deeper explanations")
-        assertContains(prompt, "Previous oath")
+        assertContains(prompt, "Previous NPC wording is intentionally omitted to avoid repetition.")
+        assertFalse(prompt.contains("Previous oath"))
         assertContains(prompt, "gate oath")
         assertContains(prompt, "must not mention RAG, chunks, files, indexing, retrieval, prompts, or diagnostics")
     }
 
     @Test
     fun `formats memory as continuity notes instead of raw transcript`() {
+        val repeatedNpcPhrase = "O Sentinela do Portao observa com calma. Que meu vigilamento seja longo."
         val session = session().copy(
             memories = mapOf(
                 npcId to ConversationMemory(
                     listOf(
                         MemoryMessage("player", "quero passar"),
-                        MemoryMessage("The Sentinel", "The Sentinel: Nao posso permitir.\nplayer: Entao diga onde estou."),
+                        MemoryMessage("The Sentinel", repeatedNpcPhrase),
+                        MemoryMessage("player", "Entao diga onde estou."),
                     ),
                 ),
             ),
@@ -62,7 +65,10 @@ class ConversationPromptBuilderTest {
 
         assertContains(prompt, "Private continuity context. Use it silently; never quote it in the answer.")
         assertContains(prompt, "- Previous player intent: quero passar")
-        assertContains(prompt, "- Previous NPC response: Nao posso permitir. Entao diga onde estou.")
+        assertContains(prompt, "- Previous player intent: Entao diga onde estou.")
+        assertContains(prompt, "Previous NPC wording is intentionally omitted to avoid repetition.")
+        assertContains(prompt, "Do not reuse exact sentences, oath lines, greetings, or scene-setting already used before.")
+        assertFalse(prompt.contains(repeatedNpcPhrase))
         assertFalse(prompt.contains("lembrou"))
         assertFalse(prompt.contains("player:"))
         assertFalse(prompt.contains("The Sentinel:"))

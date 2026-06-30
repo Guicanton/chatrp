@@ -56,7 +56,7 @@ class ConversationEngine(
             .filter { loreVisibilityFilter.isVisible(it, session, npcId) }
 
         val prompt = promptBuilder.buildTalkPrompt(session, npc, message, lore)
-        val answer = generateAnswer(prompt, npc.name, player.name)
+        val answer = generateAnswer(prompt, npc.name, player.name, session.previousNpcAnswers(npcId))
         val updated = session
             .append(npcId, "player", message)
             .append(npcId, npc.name, answer)
@@ -84,7 +84,7 @@ class ConversationEngine(
         }
 
         val prompt = promptBuilder.buildCombatPrompt(sessionAfterCombat, npc, flavor, combat)
-        val answer = generateAnswer(prompt, npc.name, player.name)
+        val answer = generateAnswer(prompt, npc.name, player.name, session.previousNpcAnswers(npcId))
         val updated = sessionAfterCombat
             .append(npcId, "player", flavor)
             .append(npcId, npc.name, answer)
@@ -96,7 +96,19 @@ class ConversationEngine(
     private fun GameSession.append(npcId: NpcId, speaker: String, content: String): GameSession =
         worldStateEngine.appendMemory(this, npcId, MemoryMessage(speaker, content))
 
-    private fun generateAnswer(prompt: String, npcName: String, playerName: String): String =
-        ConversationTextSanitizer.cleanNpcAnswer(gateway.generate(prompt), npcName, playerName)
+    private fun generateAnswer(
+        prompt: String,
+        npcName: String,
+        playerName: String,
+        previousNpcAnswers: List<String>,
+    ): String =
+        ConversationTextSanitizer.cleanNpcAnswer(gateway.generate(prompt), npcName, playerName, previousNpcAnswers)
             .ifBlank { "$npcName remains silent." }
+
+    private fun GameSession.previousNpcAnswers(npcId: NpcId): List<String> =
+        memories[npcId]
+            ?.messages
+            .orEmpty()
+            .filterNot { it.speaker.equals("player", ignoreCase = true) }
+            .map { it.content }
 }

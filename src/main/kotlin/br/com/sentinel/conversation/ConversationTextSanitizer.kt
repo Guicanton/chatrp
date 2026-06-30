@@ -9,12 +9,33 @@ internal object ConversationTextSanitizer {
             .joinToString("\n") { removeSpeakerLabel(it, npcName).trimEnd() }
             .trim()
 
-    fun cleanNpcAnswer(content: String, npcName: String, playerName: String): String =
-        content
-            .lines()
-            .mapNotNull { cleanNpcAnswerLine(it, npcName, playerName) }
-            .joinToString("\n")
+    fun cleanNpcAnswer(
+        content: String,
+        npcName: String,
+        playerName: String,
+        previousNpcAnswers: List<String> = emptyList(),
+    ): String {
+        val previousParagraphs = previousNpcAnswers
+            .flatMap { paragraphsOf(it) }
+            .map { normalize(it) }
+            .toSet()
+
+        return paragraphsOf(
+            content
+                .lines()
+                .mapNotNull { cleanNpcAnswerLine(it, npcName, playerName) }
+                .joinToString("\n"),
+        )
+            .filterNot { normalize(it) in previousParagraphs }
+            .joinToString("\n\n")
             .trim()
+    }
+
+    private fun paragraphsOf(content: String): List<String> =
+        content
+            .split(Regex("\\n\\s*\\n"))
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
 
     fun toMemoryNote(content: String, npcName: String): String =
         removeSpeakerLabels(content, npcName)
@@ -55,4 +76,10 @@ internal object ConversationTextSanitizer {
             }
             .minOrNull()
     }
+
+    private fun normalize(content: String): String =
+        content
+            .lowercase()
+            .replace(Regex("\\s+"), " ")
+            .trim()
 }
