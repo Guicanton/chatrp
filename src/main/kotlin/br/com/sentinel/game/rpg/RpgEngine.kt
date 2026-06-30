@@ -6,20 +6,24 @@ import br.com.sentinel.game.session.NpcState
 import br.com.sentinel.game.session.NpcStatus
 import br.com.sentinel.game.session.PlayerCharacter
 import org.springframework.stereotype.Component
+import kotlin.random.Random
 
 @Component
-class RpgEngine {
+class RpgEngine(private val diceRoller: DiceRoller = RandomDiceRoller()) {
     fun resolveAttack(
         attacker: CharacterAttributes,
         defender: CharacterAttributes,
         defenderLife: Life,
         flavor: String? = null,
     ): AttackResult {
-        val dodged = defender.agility > attacker.attack
+        val attackPower = diceRoller.rollD20().also { roll ->
+            require(roll in 1..20) { "D20 roll must be between 1 and 20." }
+        } + attacker.attack
+        val dodged = defender.agility > attackPower
         val damage = if (dodged) {
             0
         } else {
-            (attacker.attack - defender.defense).coerceAtLeast(0)
+            (attackPower - defender.defense).coerceAtLeast(0)
         }
         val remainingLife = Life((defenderLife.value - damage).coerceAtLeast(0))
 
@@ -72,4 +76,13 @@ class RpgEngine {
             playerDied = updatedPlayer.life.value <= 0,
         )
     }
+}
+
+fun interface DiceRoller {
+    fun rollD20(): Int
+}
+
+@Component
+class RandomDiceRoller : DiceRoller {
+    override fun rollD20(): Int = Random.nextInt(from = 1, until = 21)
 }

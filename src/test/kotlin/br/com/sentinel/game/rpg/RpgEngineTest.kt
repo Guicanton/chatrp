@@ -13,10 +13,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RpgEngineTest {
-    private val engine = RpgEngine()
-
     @Test
-    fun `damage is attack minus defense with zero minimum`() {
+    fun `damage uses d20 plus attack minus defense with zero minimum`() {
+        val engine = RpgEngine(FixedDiceRoller(4))
+
         val result = engine.resolveAttack(
             attacker = attributes(attack = 4, defense = 0, agility = 0, wisdom = 20),
             defender = attributes(attack = 0, defense = 9, agility = 0, wisdom = 0),
@@ -29,10 +29,12 @@ class RpgEngineTest {
     }
 
     @Test
-    fun `defender dodges when agility is greater than incoming attack`() {
+    fun `defender dodges when agility is greater than rolled attack power`() {
+        val engine = RpgEngine(FixedDiceRoller(2))
+
         val result = engine.resolveAttack(
             attacker = attributes(attack = 3, defense = 0, agility = 0, wisdom = 0),
-            defender = attributes(attack = 0, defense = 0, agility = 4, wisdom = 0),
+            defender = attributes(attack = 0, defense = 0, agility = 6, wisdom = 0),
             defenderLife = Life(100),
         )
 
@@ -43,21 +45,23 @@ class RpgEngineTest {
 
     @Test
     fun `surviving npc counterattacks automatically`() {
+        val engine = RpgEngine(FixedDiceRoller(7, 4))
         val player = PlayerCharacter("Ayla", Life(20), attributes(attack = 5, defense = 1, agility = 0, wisdom = 4))
         val npc = npc(life = 100, attributes = attributes(attack = 6, defense = 2, agility = 0, wisdom = 0))
 
         val result = engine.playerAttacks(player, npc, "Sword slash")
 
-        assertEquals(3, result.playerAttack.damage)
-        assertEquals(97, result.updatedNpc.life.value)
-        assertEquals(5, result.npcCounterattack?.damage)
-        assertEquals(15, result.updatedPlayer.life.value)
+        assertEquals(10, result.playerAttack.damage)
+        assertEquals(90, result.updatedNpc.life.value)
+        assertEquals(9, result.npcCounterattack?.damage)
+        assertEquals(11, result.updatedPlayer.life.value)
         assertFalse(result.npcDied)
         assertFalse(result.playerDied)
     }
 
     @Test
     fun `dead npc does not counterattack`() {
+        val engine = RpgEngine(FixedDiceRoller(20))
         val player = PlayerCharacter("Ayla", Life(20), attributes(attack = 120, defense = 0, agility = 0, wisdom = 4))
         val npc = npc(life = 100, attributes = attributes(attack = 6, defense = 0, agility = 0, wisdom = 0))
 
@@ -70,6 +74,7 @@ class RpgEngineTest {
 
     @Test
     fun `player death is reported after counterattack`() {
+        val engine = RpgEngine(FixedDiceRoller(1, 1))
         val player = PlayerCharacter("Ayla", Life(4), attributes(attack = 1, defense = 0, agility = 0, wisdom = 20))
         val npc = npc(life = 100, attributes = attributes(attack = 10, defense = 0, agility = 0, wisdom = 0))
 
@@ -84,4 +89,14 @@ class RpgEngineTest {
 
     private fun npc(life: Int, attributes: CharacterAttributes) =
         NpcState(NpcId("sentinel"), Life(life), attributes, NpcStatus.ALIVE)
+
+    private class FixedDiceRoller(private vararg val rolls: Int) : DiceRoller {
+        private var index = 0
+
+        override fun rollD20(): Int {
+            val roll = rolls.getOrElse(index) { rolls.last() }
+            index += 1
+            return roll
+        }
+    }
 }

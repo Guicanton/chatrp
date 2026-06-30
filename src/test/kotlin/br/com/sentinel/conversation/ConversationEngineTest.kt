@@ -1,6 +1,7 @@
 package br.com.sentinel.conversation
 
 import br.com.sentinel.ai.ChatGateway
+import br.com.sentinel.game.rpg.DiceRoller
 import br.com.sentinel.game.rpg.RpgEngine
 import br.com.sentinel.game.session.CharacterAttributes
 import br.com.sentinel.game.session.ConversationMemory
@@ -108,22 +109,27 @@ class ConversationEngineTest {
     fun `attack updates combat state before narration`() {
         val repository = RecordingSessionRepository(session())
         val gateway = RecordingGateway("combat narration")
-        val engine = engine(repository, gateway, InMemoryLoreStore(maxChunks = 5))
+        val engine = engine(
+            repository,
+            gateway,
+            InMemoryLoreStore(maxChunks = 5),
+            RpgEngine(FixedDiceRoller(7, 4)),
+        )
 
         val response = engine.handle(sessionId, npcId, ConversationAction.Attack("Fireball"))
 
         assertEquals("combat narration", response.answer)
-        assertEquals(3, response.combatSummary?.damageDealt)
-        assertEquals(5, response.combatSummary?.damageTaken)
-        assertEquals(97, response.combatSummary?.npcLife)
-        assertEquals(15, response.combatSummary?.playerLife)
+        assertEquals(10, response.combatSummary?.damageDealt)
+        assertEquals(9, response.combatSummary?.damageTaken)
+        assertEquals(90, response.combatSummary?.npcLife)
+        assertEquals(11, response.combatSummary?.playerLife)
         assertEquals(false, response.combatSummary?.playerAttackDodged)
         assertEquals(false, response.combatSummary?.npcCounterattackDodged)
         assertEquals(false, response.combatSummary?.npcDied)
         assertEquals(false, response.combatSummary?.playerDied)
-        assertEquals(97, repository.saved.npcs.getValue(npcId).life.value)
-        assertEquals(15, repository.saved.player?.life?.value)
-        assertContains(gateway.lastPrompt, "Damage to NPC: 3")
+        assertEquals(90, repository.saved.npcs.getValue(npcId).life.value)
+        assertEquals(11, repository.saved.player?.life?.value)
+        assertContains(gateway.lastPrompt, "Damage to NPC: 10")
     }
 
     @Test
@@ -132,7 +138,12 @@ class ConversationEngineTest {
             player = PlayerCharacter("Ayla", Life(1), CharacterAttributes(1, 0, 0, 4)),
         )
         val repository = RecordingSessionRepository(dying)
-        val engine = engine(repository, RecordingGateway("final narration"), InMemoryLoreStore(maxChunks = 5))
+        val engine = engine(
+            repository,
+            RecordingGateway("final narration"),
+            InMemoryLoreStore(maxChunks = 5),
+            RpgEngine(FixedDiceRoller(1, 1)),
+        )
 
         val response = engine.handle(sessionId, npcId, ConversationAction.Attack("Punch"))
 
@@ -146,6 +157,7 @@ class ConversationEngineTest {
         repository: RecordingSessionRepository,
         gateway: RecordingGateway,
         store: InMemoryLoreStore,
+        rpgEngine: RpgEngine = RpgEngine(),
     ) = ConversationEngine(
         repository = repository,
         npcCatalog = NpcCatalog(listOf(npcDefinition())),
@@ -153,7 +165,7 @@ class ConversationEngineTest {
         loreVisibilityFilter = LoreVisibilityFilter(),
         planner = ConversationPlanner(),
         promptBuilder = ConversationPromptBuilder(),
-        rpgEngine = RpgEngine(),
+        rpgEngine = rpgEngine,
         worldStateEngine = WorldStateEngine(),
         gateway = gateway,
     )
@@ -200,6 +212,16 @@ class ConversationEngineTest {
         override fun generate(prompt: String): String {
             lastPrompt = prompt
             return answer
+        }
+    }
+
+    private class FixedDiceRoller(private vararg val rolls: Int) : DiceRoller {
+        private var index = 0
+
+        override fun rollD20(): Int {
+            val roll = rolls.getOrElse(index) { rolls.last() }
+            index += 1
+            return roll
         }
     }
 }
