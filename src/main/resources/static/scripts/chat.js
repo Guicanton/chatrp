@@ -172,11 +172,12 @@ const appendCombatSummary = (summary) => {
     messages.scrollTop = messages.scrollHeight;
 };
 
-const showDeathDialog = () => {
-    const dialog = $("#death-dialog");
-    if (!dialog) return;
+const showDeathPanel = () => {
+    const panel = $("#death-panel");
+    if (!panel) return;
 
-    dialog.classList.remove("hidden");
+    panel.classList.remove("hidden");
+    panel.scrollIntoView({ behavior: "smooth", block: "end" });
     $("#restart-session")?.focus();
 };
 
@@ -209,7 +210,7 @@ const sendConversationAction = async (npcId, endpoint, payload) => {
         if (body.sessionEnded) {
             sessionStorage.removeItem(sessionKey);
             if (body.combatSummary?.playerDied) {
-                showDeathDialog();
+                showDeathPanel();
             } else {
                 appendMessage("sentinel", "*A linha do tempo se desfaz. Um novo inicio aguarda.*");
             }

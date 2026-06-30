@@ -104,10 +104,9 @@ object ConversationPage {
                         button(type = ButtonType.submit) { +"Enviar" }
                     }
                     div {
-                        id = "death-dialog"
-                        classes = setOf("death-dialog", "hidden")
-                        attributes["role"] = "dialog"
-                        attributes["aria-modal"] = "true"
+                        id = "death-panel"
+                        classes = setOf("death-panel", "hidden")
+                        attributes["role"] = "status"
                         div {
                             classes = setOf("death-card")
                             span {

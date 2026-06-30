@@ -551,18 +551,13 @@ button:disabled {
     background: linear-gradient(135deg, var(--charcoal), #3a2d22);
 }
 
-.death-dialog {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
+.death-panel {
     display: grid;
     place-items: center;
-    padding: 24px;
-    background: rgba(33, 29, 25, 0.56);
-    backdrop-filter: blur(8px);
+    padding: 10px 6px 4px;
 }
 
-.death-dialog.hidden {
+.death-panel.hidden {
     display: none;
 }
 

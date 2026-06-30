@@ -64,11 +64,12 @@ class ReleaseRoutesTest {
         val page = mockMvc.perform(get("/conversation/sentinel"))
             .andExpect(status().isOk)
             .andExpect(content().string(org.hamcrest.Matchers.containsString("floating-nav")))
-            .andExpect(content().string(org.hamcrest.Matchers.containsString("death-dialog")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("death-panel")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("You are dead!")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("""id="chat-form"""")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("""id="attack-mode"""")))
             .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("""id="attack-form""""))))
+            .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("""aria-modal="true""""))))
             .andReturn()
             .response
             .contentAsString
@@ -84,11 +85,12 @@ class ReleaseRoutesTest {
     }
 
     @Test
-    fun `conversation script renders combat summary and death dialog`() {
+    fun `conversation script renders combat summary and death panel`() {
         val script = Path("src/main/resources/static/scripts/chat.js").readText()
 
         assertContains(script, "appendCombatSummary")
-        assertContains(script, "showDeathDialog")
+        assertContains(script, "showDeathPanel")
+        assertContains(script, "scrollIntoView")
         assertContains(script, "combatSummary")
     }
 
