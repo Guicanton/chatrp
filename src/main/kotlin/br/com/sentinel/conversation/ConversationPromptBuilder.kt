@@ -56,6 +56,10 @@ class ConversationPromptBuilder {
         Player died: ${combatResult.playerDied}
 
         Narrate the complete scene for ${player.name} and ${npc.name}.
+        Write a brief combat narration in 2 to 4 short paragraphs.
+        Focus on sensation, consequence, and character reaction.
+        Do not list mechanical numbers, remaining life, damage totals, or table-like results.
+        The UI will show combat numbers separately.
         """.trimIndent()
     }
 

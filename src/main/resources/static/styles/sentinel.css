@@ -380,6 +380,81 @@ button:disabled {
     align-self: flex-start;
 }
 
+.combat-message {
+    border-color: rgba(126, 47, 37, 0.2);
+    background:
+        linear-gradient(135deg, rgba(255, 248, 234, 0.96), rgba(238, 225, 200, 0.82)),
+        var(--paper-strong);
+}
+
+.combat-card {
+    display: grid;
+    gap: 14px;
+}
+
+.combat-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid rgba(49, 39, 31, 0.14);
+    padding-bottom: 10px;
+}
+
+.combat-card-header strong {
+    color: var(--wine);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.25rem;
+}
+
+.combat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.combat-stat {
+    display: grid;
+    gap: 4px;
+    min-height: 74px;
+    align-content: center;
+    border: 1px solid rgba(49, 39, 31, 0.14);
+    border-radius: 12px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.36);
+}
+
+.combat-stat span {
+    color: rgba(49, 39, 31, 0.66);
+    font-size: 0.76rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.combat-stat strong {
+    color: var(--charcoal);
+    font-size: 1.45rem;
+}
+
+.combat-stat.damage-dealt {
+    border-color: rgba(200, 148, 59, 0.46);
+    background: rgba(225, 183, 104, 0.18);
+}
+
+.combat-stat.damage-taken {
+    border-color: rgba(126, 47, 37, 0.36);
+    background: rgba(126, 47, 37, 0.1);
+}
+
+.combat-stat.damage-dealt strong {
+    color: #9b6420;
+}
+
+.combat-stat.damage-taken strong {
+    color: var(--wine);
+}
+
 .message-markdown {
     line-height: 1.6;
 }
@@ -476,6 +551,56 @@ button:disabled {
     background: linear-gradient(135deg, var(--charcoal), #3a2d22);
 }
 
+.death-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(33, 29, 25, 0.56);
+    backdrop-filter: blur(8px);
+}
+
+.death-dialog.hidden {
+    display: none;
+}
+
+.death-card {
+    width: min(460px, 100%);
+    border: 1px solid rgba(255, 248, 234, 0.24);
+    border-radius: 18px;
+    padding: clamp(22px, 5vw, 36px);
+    color: var(--paper-strong);
+    background:
+        radial-gradient(circle at 20% 0%, rgba(126, 47, 37, 0.62), transparent 16rem),
+        linear-gradient(135deg, #211d19, #3a1f1a);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42);
+    animation: rise-in 260ms ease both;
+}
+
+.death-card h1 {
+    margin: 8px 0 12px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.4rem, 8vw, 4rem);
+    line-height: 0.95;
+}
+
+.death-card p {
+    margin: 0 0 22px;
+    color: rgba(255, 248, 234, 0.78);
+    line-height: 1.55;
+}
+
+.death-card button {
+    min-height: 46px;
+    border-radius: 999px;
+    padding: 0 20px;
+    color: var(--charcoal);
+    background: var(--amber);
+    font-weight: 900;
+}
+
 @keyframes rise-in {
     from {
         opacity: 0;
@@ -514,5 +639,9 @@ button:disabled {
 
     .message {
         width: 100%;
+    }
+
+    .combat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

@@ -20,7 +20,19 @@ data class AttackRequest(
     val flavor: String,
 )
 
+data class CombatSummaryResponse(
+    val damageDealt: Int,
+    val damageTaken: Int,
+    val playerLife: Int,
+    val npcLife: Int,
+    val playerAttackDodged: Boolean,
+    val npcCounterattackDodged: Boolean,
+    val npcDied: Boolean,
+    val playerDied: Boolean,
+)
+
 data class ConversationResponse(
     val answer: String,
     val sessionEnded: Boolean,
+    val combatSummary: CombatSummaryResponse? = null,
 )

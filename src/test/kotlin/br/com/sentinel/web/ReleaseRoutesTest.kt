@@ -64,6 +64,8 @@ class ReleaseRoutesTest {
         val page = mockMvc.perform(get("/conversation/sentinel"))
             .andExpect(status().isOk)
             .andExpect(content().string(org.hamcrest.Matchers.containsString("floating-nav")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("death-dialog")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("You are dead!")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("""id="chat-form"""")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("""id="attack-mode"""")))
             .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("""id="attack-form""""))))
@@ -79,6 +81,15 @@ class ReleaseRoutesTest {
         val script = Path("src/main/resources/static/scripts/chat.js").readText()
 
         assertContains(script, "Math.max(10 - total, 0)")
+    }
+
+    @Test
+    fun `conversation script renders combat summary and death dialog`() {
+        val script = Path("src/main/resources/static/scripts/chat.js").readText()
+
+        assertContains(script, "appendCombatSummary")
+        assertContains(script, "showDeathDialog")
+        assertContains(script, "combatSummary")
     }
 
     private fun controller(): ChatController {

@@ -103,6 +103,27 @@ object ConversationPage {
                         }
                         button(type = ButtonType.submit) { +"Enviar" }
                     }
+                    div {
+                        id = "death-dialog"
+                        classes = setOf("death-dialog", "hidden")
+                        attributes["role"] = "dialog"
+                        attributes["aria-modal"] = "true"
+                        div {
+                            classes = setOf("death-card")
+                            span {
+                                classes = setOf("eyebrow")
+                                +"Timeline ended"
+                            }
+                            h1 { +"You are dead!" }
+                            p {
+                                +"Sua linha do tempo terminou. Reinicie para criar um novo personagem e tentar outra jornada."
+                            }
+                            button(type = ButtonType.button) {
+                                id = "restart-session"
+                                +"Reiniciar"
+                            }
+                        }
+                    }
                 }
                 script(src = "/scripts/chat.js") {}
             }

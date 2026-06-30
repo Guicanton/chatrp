@@ -12,6 +12,8 @@ import br.com.sentinel.game.session.PlayerCharacter
 import br.com.sentinel.game.session.SessionId
 import br.com.sentinel.game.session.SessionLifecycle
 import br.com.sentinel.game.session.TrustLevel
+import br.com.sentinel.game.rpg.AttackResult
+import br.com.sentinel.game.rpg.CombatResult
 import br.com.sentinel.lore.LoreChunk
 import br.com.sentinel.npc.NpcDefinition
 import kotlin.io.path.Path
@@ -72,6 +74,31 @@ class ConversationPromptBuilderTest {
         assertFalse(prompt.contains("lembrou"))
         assertFalse(prompt.contains("player:"))
         assertFalse(prompt.contains("The Sentinel:"))
+    }
+
+    @Test
+    fun `builds combat prompt for short narration without mechanical number listing`() {
+        val npcState = NpcState(npcId, Life(96), CharacterAttributes(5, 1, 0, 4), NpcStatus.ALIVE)
+        val prompt = builder.buildCombatPrompt(
+            session = session().copy(
+                player = PlayerCharacter("Ayla", Life(17), CharacterAttributes(1, 1, 0, 8)),
+                npcs = mapOf(npcId to npcState),
+            ),
+            npc = npcDefinition(),
+            flavor = "Sword slash",
+            combatResult = CombatResult(
+                playerAttack = AttackResult("Sword slash", dodged = false, damage = 4, remainingLife = Life(96)),
+                npcCounterattack = AttackResult(null, dodged = false, damage = 3, remainingLife = Life(17)),
+                updatedPlayer = PlayerCharacter("Ayla", Life(17), CharacterAttributes(1, 1, 0, 8)),
+                updatedNpc = npcState,
+                npcDied = false,
+                playerDied = false,
+            ),
+        )
+
+        assertContains(prompt, "Write a brief combat narration in 2 to 4 short paragraphs.")
+        assertContains(prompt, "Do not list mechanical numbers, remaining life, damage totals, or table-like results.")
+        assertContains(prompt, "The UI will show combat numbers separately.")
     }
 
     private fun session() = GameSession(

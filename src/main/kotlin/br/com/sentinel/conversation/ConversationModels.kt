@@ -15,7 +15,19 @@ data class ConversationPlan(
     val text: String,
 )
 
+data class CombatSummary(
+    val damageDealt: Int,
+    val damageTaken: Int,
+    val playerLife: Int,
+    val npcLife: Int,
+    val playerAttackDodged: Boolean,
+    val npcCounterattackDodged: Boolean,
+    val npcDied: Boolean,
+    val playerDied: Boolean,
+)
+
 data class ConversationResult(
     val answer: String,
     val sessionEnded: Boolean,
+    val combatSummary: CombatSummary? = null,
 )

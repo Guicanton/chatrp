@@ -43,6 +43,7 @@ class ConversationEngineTest {
 
         val saved = repository.saved
         assertEquals("narrated answer", response.answer)
+        assertEquals(null, response.combatSummary)
         assertEquals(2, saved.memories.getValue(npcId).messages.size)
         assertContains(gateway.lastPrompt, "The backend already decided mechanics.")
         assertContains(gateway.lastPrompt, "sentinel gate oath")
@@ -112,6 +113,14 @@ class ConversationEngineTest {
         val response = engine.handle(sessionId, npcId, ConversationAction.Attack("Fireball"))
 
         assertEquals("combat narration", response.answer)
+        assertEquals(3, response.combatSummary?.damageDealt)
+        assertEquals(5, response.combatSummary?.damageTaken)
+        assertEquals(97, response.combatSummary?.npcLife)
+        assertEquals(15, response.combatSummary?.playerLife)
+        assertEquals(false, response.combatSummary?.playerAttackDodged)
+        assertEquals(false, response.combatSummary?.npcCounterattackDodged)
+        assertEquals(false, response.combatSummary?.npcDied)
+        assertEquals(false, response.combatSummary?.playerDied)
         assertEquals(97, repository.saved.npcs.getValue(npcId).life.value)
         assertEquals(15, repository.saved.player?.life?.value)
         assertContains(gateway.lastPrompt, "Damage to NPC: 3")
@@ -125,9 +134,12 @@ class ConversationEngineTest {
         val repository = RecordingSessionRepository(dying)
         val engine = engine(repository, RecordingGateway("final narration"), InMemoryLoreStore(maxChunks = 5))
 
-        engine.handle(sessionId, npcId, ConversationAction.Attack("Punch"))
+        val response = engine.handle(sessionId, npcId, ConversationAction.Attack("Punch"))
 
         assertEquals(SessionLifecycle.ENDED, repository.saved.lifecycle)
+        assertEquals(true, response.sessionEnded)
+        assertEquals(true, response.combatSummary?.playerDied)
+        assertEquals(0, response.combatSummary?.playerLife)
     }
 
     private fun engine(

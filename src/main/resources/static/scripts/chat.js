@@ -128,6 +128,58 @@ const appendMessage = (role, content) => {
     messages.scrollTop = messages.scrollHeight;
 };
 
+const appendCombatSummary = (summary) => {
+    const messages = $("#messages");
+    if (!messages || !summary) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "message sentinel combat-message";
+
+    const status = summary.playerDied
+        ? "Derrota"
+        : summary.npcDied
+            ? "Vitória"
+            : "Troca de golpes";
+
+    wrapper.innerHTML = `
+        <div class="combat-card">
+            <div class="combat-card-header">
+                <span class="eyebrow">Resultado do combate</span>
+                <strong>${status}</strong>
+            </div>
+            <div class="combat-grid">
+                <div class="combat-stat damage-dealt">
+                    <span>Dano causado</span>
+                    <strong>${summary.playerAttackDodged ? "Esquivado" : summary.damageDealt}</strong>
+                </div>
+                <div class="combat-stat damage-taken">
+                    <span>Dano sofrido</span>
+                    <strong>${summary.npcCounterattackDodged ? "Esquivado" : summary.damageTaken}</strong>
+                </div>
+                <div class="combat-stat">
+                    <span>Vida inimiga</span>
+                    <strong>${summary.npcLife}</strong>
+                </div>
+                <div class="combat-stat">
+                    <span>Sua vida</span>
+                    <strong>${summary.playerLife}</strong>
+                </div>
+            </div>
+        </div>
+    `;
+
+    messages.appendChild(wrapper);
+    messages.scrollTop = messages.scrollHeight;
+};
+
+const showDeathDialog = () => {
+    const dialog = $("#death-dialog");
+    if (!dialog) return;
+
+    dialog.classList.remove("hidden");
+    $("#restart-session")?.focus();
+};
+
 const setLoading = (state) => {
     const loader = $("#loader");
     if (loader) loader.classList.toggle("hidden", !state);
@@ -152,10 +204,15 @@ const sendConversationAction = async (npcId, endpoint, payload) => {
         });
         if (!response.ok) throw new Error("conversation failed");
         const body = await response.json();
+        appendCombatSummary(body.combatSummary);
         appendMessage("sentinel", body.answer ?? "*Silencio.*");
         if (body.sessionEnded) {
             sessionStorage.removeItem(sessionKey);
-            appendMessage("sentinel", "*A linha do tempo se desfaz. Um novo inicio aguarda.*");
+            if (body.combatSummary?.playerDied) {
+                showDeathDialog();
+            } else {
+                appendMessage("sentinel", "*A linha do tempo se desfaz. Um novo inicio aguarda.*");
+            }
         }
     } catch {
         appendMessage("sentinel", "*A voz se perde por um instante.*");
@@ -211,6 +268,11 @@ const setupConversation = () => {
     });
 
     setMode(mode);
+
+    $("#restart-session")?.addEventListener("click", () => {
+        sessionStorage.removeItem(sessionKey);
+        window.location.href = "/";
+    });
 };
 
 setupCharacterCreation();

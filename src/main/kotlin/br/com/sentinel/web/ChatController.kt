@@ -2,6 +2,7 @@ package br.com.sentinel.web
 
 import br.com.sentinel.conversation.ConversationAction
 import br.com.sentinel.conversation.ConversationEngine
+import br.com.sentinel.conversation.CombatSummary
 import br.com.sentinel.game.session.CharacterCreationRequest
 import br.com.sentinel.game.session.CharacterCreationService
 import br.com.sentinel.game.session.GameSessionRepository
@@ -75,7 +76,11 @@ class ChatController(
             action = ConversationAction.Talk(request.message),
         )
 
-        return ConversationResponse(result.answer, result.sessionEnded)
+        return ConversationResponse(
+            answer = result.answer,
+            sessionEnded = result.sessionEnded,
+            combatSummary = result.combatSummary?.toResponse(),
+        )
     }
 
     @PostMapping("/api/session/{sessionId}/npc/{npcId}/attack")
@@ -90,6 +95,22 @@ class ChatController(
             action = ConversationAction.Attack(request.flavor),
         )
 
-        return ConversationResponse(result.answer, result.sessionEnded)
+        return ConversationResponse(
+            answer = result.answer,
+            sessionEnded = result.sessionEnded,
+            combatSummary = result.combatSummary?.toResponse(),
+        )
     }
+
+    private fun CombatSummary.toResponse(): CombatSummaryResponse =
+        CombatSummaryResponse(
+            damageDealt = damageDealt,
+            damageTaken = damageTaken,
+            playerLife = playerLife,
+            npcLife = npcLife,
+            playerAttackDodged = playerAttackDodged,
+            npcCounterattackDodged = npcCounterattackDodged,
+            npcDied = npcDied,
+            playerDied = playerDied,
+        )
 }

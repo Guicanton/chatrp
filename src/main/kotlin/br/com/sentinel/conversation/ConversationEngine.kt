@@ -1,6 +1,7 @@
 package br.com.sentinel.conversation
 
 import br.com.sentinel.ai.ChatGateway
+import br.com.sentinel.game.rpg.CombatResult
 import br.com.sentinel.game.rpg.RpgEngine
 import br.com.sentinel.game.session.GameSession
 import br.com.sentinel.game.session.GameSessionRepository
@@ -90,7 +91,11 @@ class ConversationEngine(
             .append(npcId, npc.name, answer)
 
         repository.save(updated)
-        return ConversationResult(answer = answer, sessionEnded = updated.lifecycle == SessionLifecycle.ENDED)
+        return ConversationResult(
+            answer = answer,
+            sessionEnded = updated.lifecycle == SessionLifecycle.ENDED,
+            combatSummary = combat.toSummary(),
+        )
     }
 
     private fun GameSession.append(npcId: NpcId, speaker: String, content: String): GameSession =
@@ -111,4 +116,16 @@ class ConversationEngine(
             .orEmpty()
             .filterNot { it.speaker.equals("player", ignoreCase = true) }
             .map { it.content }
+
+    private fun CombatResult.toSummary(): CombatSummary =
+        CombatSummary(
+            damageDealt = playerAttack.damage,
+            damageTaken = npcCounterattack?.damage ?: 0,
+            playerLife = updatedPlayer.life.value,
+            npcLife = updatedNpc.life.value,
+            playerAttackDodged = playerAttack.dodged,
+            npcCounterattackDodged = npcCounterattack?.dodged ?: false,
+            npcDied = npcDied,
+            playerDied = playerDied,
+        )
 }
