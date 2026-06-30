@@ -60,9 +60,10 @@ class ConversationPromptBuilderTest {
             lore = emptyList(),
         )
 
-        assertContains(prompt, "Use these notes only for continuity. Do not repeat them verbatim.")
-        assertContains(prompt, "- Viajante lembrou: quero passar")
-        assertContains(prompt, "- The Sentinel lembrou: Nao posso permitir. Entao diga onde estou.")
+        assertContains(prompt, "Private continuity context. Use it silently; never quote it in the answer.")
+        assertContains(prompt, "- Previous player intent: quero passar")
+        assertContains(prompt, "- Previous NPC response: Nao posso permitir. Entao diga onde estou.")
+        assertFalse(prompt.contains("lembrou"))
         assertFalse(prompt.contains("player:"))
         assertFalse(prompt.contains("The Sentinel:"))
     }

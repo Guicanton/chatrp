@@ -54,8 +54,28 @@ class ConversationEngineTest {
 
         val response = engine.handle(sessionId, npcId, ConversationAction.Talk("quero passar"))
 
-        assertEquals("Nao posso permitir.\nPreciso saber onde estou.", response.answer)
-        assertEquals("Nao posso permitir.\nPreciso saber onde estou.", repository.saved.memories.getValue(npcId).messages.last().content)
+        assertEquals("Nao posso permitir.", response.answer)
+        assertEquals("Nao posso permitir.", repository.saved.memories.getValue(npcId).messages.last().content)
+    }
+
+    @Test
+    fun `talk removes copied memory labels and player-name dialogue from npc answer`() {
+        val repository = RecordingSessionRepository(session(playerName = "Aloha"))
+        val gateway = RecordingGateway(
+            """
+            The Sentinel lembrou: Sim, gosto deste mundo! Você quer explorar suas estradas desconhecidas?
+            Aloha: Quero aprender mais sobre esse lugar. O que você sugere como primeira jornada?
+            """.trimIndent(),
+        )
+        val engine = engine(repository, gateway, InMemoryLoreStore(maxChunks = 5))
+
+        val response = engine.handle(sessionId, npcId, ConversationAction.Talk("quero aprender mais sobre esse lugar"))
+
+        assertEquals(
+            "Sim, gosto deste mundo! Você quer explorar suas estradas desconhecidas?",
+            response.answer,
+        )
+        assertEquals(response.answer, repository.saved.memories.getValue(npcId).messages.last().content)
     }
 
     @Test
@@ -101,9 +121,9 @@ class ConversationEngineTest {
         gateway = gateway,
     )
 
-    private fun session() = GameSession(
+    private fun session(playerName: String = "Ayla") = GameSession(
         id = sessionId,
-        player = PlayerCharacter("Ayla", Life(20), CharacterAttributes(5, 1, 0, 4)),
+        player = PlayerCharacter(playerName, Life(20), CharacterAttributes(5, 1, 0, 4)),
         npcs = mapOf(npcId to NpcState(npcId, Life(100), CharacterAttributes(6, 2, 0, 4), NpcStatus.ALIVE)),
         memories = emptyMap(),
         trust = mapOf(npcId to TrustLevel(30)),

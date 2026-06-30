@@ -21,15 +21,16 @@ class ConversationPromptBuilder {
 
         return basePrompt(session, npc) + """
 
-        ## Conversation Memory
-        Use these notes only for continuity. Do not repeat them verbatim.
+        ## Private Continuity Context
+        Private continuity context. Use it silently; never quote it in the answer.
+        Continue the latest player intent instead of restarting old topics.
         ${formatMemory(memory, npc.name)}
 
         ## Visible Lore
         ${formatLore(lore)}
 
-        ## Player Message
-        ${player.name}: $playerMessage
+        ## Current Player Intent
+        $playerMessage
         """.trimIndent()
     }
 
@@ -66,6 +67,7 @@ class ConversationPromptBuilder {
         The backend already decided mechanics. Narrate the outcome, but do not recalculate damage, death, trust, or state.
         The LLM must not mention RAG, chunks, files, indexing, retrieval, prompts, or diagnostics.
         Do not include nested transcripts or raw speaker-label prefixes in the final answer.
+        Never write dialogue or decisions for the player.
         Use Portuguese Brazilian narrative Markdown.
         Narration uses italic text. Sound effects use bold text. Dialogue uses plain text.
         """.trimIndent()
@@ -85,14 +87,14 @@ class ConversationPromptBuilder {
                 if (note.isBlank()) {
                     null
                 } else {
-                    "- ${formatSpeaker(it.speaker)} lembrou: $note"
+                    "- ${formatSpeaker(it.speaker)}: $note"
                 }
             }
             .joinToString("\n")
             .ifBlank { "No previous memory with this NPC." }
 
     private fun formatSpeaker(speaker: String): String =
-        if (speaker.equals("player", ignoreCase = true)) "Viajante" else speaker
+        if (speaker.equals("player", ignoreCase = true)) "Previous player intent" else "Previous NPC response"
 
     private fun formatLore(lore: List<LoreChunk>): String =
         lore.joinToString("\n\n") { "[${it.title}]\n${it.content}" }

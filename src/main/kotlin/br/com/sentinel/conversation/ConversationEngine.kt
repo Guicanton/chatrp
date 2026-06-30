@@ -50,12 +50,13 @@ class ConversationEngine(
     ): ConversationResult {
         require(message.isNotBlank()) { "Conversation message cannot be blank." }
 
+        val player = requireNotNull(session.player)
         val lore = loreStore.retrieve(message)
             .map { it.chunk }
             .filter { loreVisibilityFilter.isVisible(it, session, npcId) }
 
         val prompt = promptBuilder.buildTalkPrompt(session, npc, message, lore)
-        val answer = generateAnswer(prompt, npc.name)
+        val answer = generateAnswer(prompt, npc.name, player.name)
         val updated = session
             .append(npcId, "player", message)
             .append(npcId, npc.name, answer)
@@ -83,7 +84,7 @@ class ConversationEngine(
         }
 
         val prompt = promptBuilder.buildCombatPrompt(sessionAfterCombat, npc, flavor, combat)
-        val answer = generateAnswer(prompt, npc.name)
+        val answer = generateAnswer(prompt, npc.name, player.name)
         val updated = sessionAfterCombat
             .append(npcId, "player", flavor)
             .append(npcId, npc.name, answer)
@@ -95,7 +96,7 @@ class ConversationEngine(
     private fun GameSession.append(npcId: NpcId, speaker: String, content: String): GameSession =
         worldStateEngine.appendMemory(this, npcId, MemoryMessage(speaker, content))
 
-    private fun generateAnswer(prompt: String, npcName: String): String =
-        ConversationTextSanitizer.removeSpeakerLabels(gateway.generate(prompt), npcName)
+    private fun generateAnswer(prompt: String, npcName: String, playerName: String): String =
+        ConversationTextSanitizer.cleanNpcAnswer(gateway.generate(prompt), npcName, playerName)
             .ifBlank { "$npcName remains silent." }
 }
