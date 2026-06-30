@@ -41,8 +41,12 @@ object ConversationPage {
             body {
                 main {
                     id = "conversation"
-                    classes = setOf("conversation-screen")
+                    classes = setOf("app-shell", "journal-panel", "conversation-screen")
                     attributes["data-npc-id"] = npc.id.value
+                    a(href = "/npcs") {
+                        classes = setOf("floating-nav")
+                        +"Mapa"
+                    }
                     div {
                         classes = setOf("conversation-header")
                         a(href = "/npcs") {

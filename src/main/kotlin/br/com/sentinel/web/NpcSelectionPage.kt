@@ -34,10 +34,10 @@ object NpcSelectionPage {
             }
             body {
                 main {
-                    classes = setOf("npc-screen")
+                    classes = setOf("app-shell", "npc-screen")
                     div { classes = setOf("map-backdrop") }
                     div {
-                        classes = setOf("hub-content")
+                        classes = setOf("journal-panel", "hub-content")
                         span {
                             classes = setOf("eyebrow")
                             +"Mapa do vale"
@@ -60,6 +60,10 @@ object NpcSelectionPage {
                                     div {
                                         h2 { +npc.name }
                                         span { +npc.location }
+                                        p {
+                                            classes = setOf("npc-card-copy")
+                                            +"Abrir conversa"
+                                        }
                                     }
                                 }
                             }

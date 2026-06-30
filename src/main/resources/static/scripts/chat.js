@@ -51,7 +51,7 @@ const setupCharacterCreation = () => {
 
     const update = () => {
         const total = fields.reduce((sum, field) => sum + Number(field.value || 0), 0);
-        const left = 10 - total;
+        const left = Math.max(10 - total, 0);
         remaining.textContent = String(left);
         button.disabled = total !== 10 || !name.value.trim();
         message.textContent = total === 10 ? "A jornada pode comecar." : "Distribua exatamente 10 pontos.";

@@ -38,9 +38,9 @@ object CharacterCreationPage {
             }
             body {
                 main {
-                    classes = setOf("creation-screen")
+                    classes = setOf("app-shell", "creation-screen")
                     div {
-                        classes = setOf("creation-panel")
+                        classes = setOf("journal-panel", "creation-panel")
                         span {
                             classes = setOf("eyebrow")
                             +"Linha do tempo inicial"

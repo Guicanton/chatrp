@@ -20,6 +20,9 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
+import kotlin.io.path.Path
+import kotlin.io.path.readText
+import kotlin.test.assertContains
 
 class ReleaseRoutesTest {
     private val mockMvc: MockMvc = MockMvcBuilders.standaloneSetup(controller()).build()
@@ -42,12 +45,34 @@ class ReleaseRoutesTest {
     }
 
     @Test
+    fun `release screens share the same journal visual shell`() {
+        mockMvc.perform(get("/"))
+            .andExpect(status().isOk)
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("app-shell")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("journal-panel")))
+
+        mockMvc.perform(get("/npcs"))
+            .andExpect(status().isOk)
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("app-shell")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("journal-panel")))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("npc-card-copy")))
+    }
+
+    @Test
     fun `conversation page uses attack mode selector instead of separate attack form`() {
         mockMvc.perform(get("/conversation/sentinel"))
             .andExpect(status().isOk)
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("floating-nav")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("""id="chat-form"""")))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("""id="attack-mode"""")))
             .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("""id="attack-form""""))))
+    }
+
+    @Test
+    fun `character creation script never renders negative remaining points`() {
+        val script = Path("src/main/resources/static/scripts/chat.js").readText()
+
+        assertContains(script, "Math.max(10 - total, 0)")
     }
 
     private fun controller(): ChatController {
