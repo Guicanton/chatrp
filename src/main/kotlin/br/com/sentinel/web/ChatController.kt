@@ -64,6 +64,28 @@ class ChatController(
     fun conversation(@PathVariable npcId: String): String =
         ConversationPage.render(npcCatalog.find(NpcId(npcId)))
 
+    @GetMapping("/api/session/{sessionId}/npc/{npcId}/history")
+    fun history(
+        @PathVariable sessionId: String,
+        @PathVariable npcId: String,
+    ): ConversationHistoryResponse {
+        val id = NpcId(npcId)
+        npcCatalog.find(id)
+
+        val session = repository.findById(SessionId(sessionId)) ?: error("Session not found: $sessionId.")
+        val messages = session.memories[id]
+            ?.messages
+            .orEmpty()
+            .map { message ->
+                ConversationHistoryMessageResponse(
+                    role = if (message.speaker.equals("player", ignoreCase = true)) "user" else "sentinel",
+                    content = message.content,
+                )
+            }
+
+        return ConversationHistoryResponse(messages)
+    }
+
     @PostMapping("/api/session/{sessionId}/npc/{npcId}/talk")
     fun talk(
         @PathVariable sessionId: String,

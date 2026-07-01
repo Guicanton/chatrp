@@ -36,3 +36,12 @@ data class ConversationResponse(
     val sessionEnded: Boolean,
     val combatSummary: CombatSummaryResponse? = null,
 )
+
+data class ConversationHistoryMessageResponse(
+    val role: String,
+    val content: String,
+)
+
+data class ConversationHistoryResponse(
+    val messages: List<ConversationHistoryMessageResponse>,
+)

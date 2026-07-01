@@ -172,6 +172,26 @@ const appendCombatSummary = (summary) => {
     messages.scrollTop = messages.scrollHeight;
 };
 
+const loadConversationHistory = async (npcId) => {
+    const sessionId = sessionStorage.getItem(sessionKey);
+    const messages = $("#messages");
+    if (!sessionId || !messages) return;
+
+    try {
+        const response = await fetch(`/api/session/${sessionId}/npc/${npcId}/history`);
+        if (!response.ok) return;
+
+        const body = await response.json();
+        const history = body.messages ?? [];
+        if (history.length === 0) return;
+
+        messages.innerHTML = "";
+        history.forEach((message) => appendMessage(message.role, message.content));
+    } catch {
+        // The greeting remains visible if history cannot be restored.
+    }
+};
+
 const showDeathPanel = () => {
     const panel = $("#death-panel");
     if (!panel) return;
@@ -269,6 +289,7 @@ const setupConversation = () => {
     });
 
     setMode(mode);
+    loadConversationHistory(npcId);
 
     $("#restart-session")?.addEventListener("click", () => {
         sessionStorage.removeItem(sessionKey);

@@ -75,6 +75,8 @@ class ReleaseRoutesTest {
             .contentAsString
 
         assertEquals(1, Regex("""href="/npcs"""").findAll(page).count())
+        assert(page.indexOf("""id="messages"""") < page.indexOf("""id="death-panel""""))
+        assert(page.indexOf("""id="death-panel"""") < page.indexOf("""id="chat-form""""))
     }
 
     @Test
@@ -92,6 +94,51 @@ class ReleaseRoutesTest {
         assertContains(script, "showDeathPanel")
         assertContains(script, "scrollIntoView")
         assertContains(script, "combatSummary")
+    }
+
+    @Test
+    fun `conversation history returns npc memory for current session`() {
+        val sessionId = createSession()
+
+        mockMvc.perform(post("/api/session/$sessionId/npc/sentinel/select"))
+            .andExpect(status().isOk)
+
+        mockMvc.perform(
+            post("/api/session/$sessionId/npc/sentinel/talk")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"message":"Onde estou?"}"""),
+        )
+            .andExpect(status().isOk)
+
+        mockMvc.perform(get("/api/session/$sessionId/npc/sentinel/history"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.messages[0].role").value("user"))
+            .andExpect(jsonPath("$.messages[0].content").value("Onde estou?"))
+            .andExpect(jsonPath("$.messages[1].role").value("sentinel"))
+            .andExpect(jsonPath("$.messages[1].content").value("narrative answer"))
+    }
+
+    @Test
+    fun `conversation script loads npc history when opening chat`() {
+        val script = Path("src/main/resources/static/scripts/chat.js").readText()
+
+        assertContains(script, "loadConversationHistory")
+        assertContains(script, "/history")
+    }
+
+    private fun createSession(): String {
+        val body = mockMvc.perform(
+            post("/api/session")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"name":"Ayla","attack":3,"defense":2,"agility":1,"wisdom":4}"""),
+        )
+            .andExpect(status().isOk)
+            .andReturn()
+            .response
+            .contentAsString
+
+        return Regex(""""sessionId":"([^"]+)"""").find(body)?.groupValues?.get(1)
+            ?: error("Session id not found in response: $body")
     }
 
     private fun controller(): ChatController {

@@ -73,6 +73,26 @@ object ConversationPage {
                         }
                     }
                     div {
+                        id = "death-panel"
+                        classes = setOf("death-panel", "hidden")
+                        attributes["role"] = "status"
+                        div {
+                            classes = setOf("death-card")
+                            span {
+                                classes = setOf("eyebrow")
+                                +"Timeline ended"
+                            }
+                            h1 { +"You are dead!" }
+                            p {
+                                +"Sua linha do tempo terminou. Reinicie para criar um novo personagem e tentar outra jornada."
+                            }
+                            button(type = ButtonType.button) {
+                                id = "restart-session"
+                                +"Reiniciar"
+                            }
+                        }
+                    }
+                    div {
                         id = "loader"
                         classes = setOf("loader", "hidden")
                         span { +"As palavras tomam forma..." }
@@ -102,26 +122,6 @@ object ConversationPage {
                             }
                         }
                         button(type = ButtonType.submit) { +"Enviar" }
-                    }
-                    div {
-                        id = "death-panel"
-                        classes = setOf("death-panel", "hidden")
-                        attributes["role"] = "status"
-                        div {
-                            classes = setOf("death-card")
-                            span {
-                                classes = setOf("eyebrow")
-                                +"Timeline ended"
-                            }
-                            h1 { +"You are dead!" }
-                            p {
-                                +"Sua linha do tempo terminou. Reinicie para criar um novo personagem e tentar outra jornada."
-                            }
-                            button(type = ButtonType.button) {
-                                id = "restart-session"
-                                +"Reiniciar"
-                            }
-                        }
                     }
                 }
                 script(src = "/scripts/chat.js") {}
