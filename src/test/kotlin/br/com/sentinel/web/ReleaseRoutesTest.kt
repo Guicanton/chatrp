@@ -27,6 +27,7 @@ import kotlin.io.path.Path
 import kotlin.io.path.readText
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class ReleaseRoutesTest {
     private val mockMvc: MockMvc = MockMvcBuilders.standaloneSetup(controller()).build()
@@ -187,6 +188,14 @@ class ReleaseRoutesTest {
     }
 
     @Test
+    fun `conversation script avoids duplicated equipment slot and category labels`() {
+        val script = Path("src/main/resources/static/scripts/chat.js").readText()
+
+        assertContains(script, "equipmentLabel")
+        assertContains(script, "slot === category")
+    }
+
+    @Test
     fun `conversation script renders theft failure damage summary`() {
         val script = Path("src/main/resources/static/scripts/chat.js").readText()
 
@@ -198,6 +207,7 @@ class ReleaseRoutesTest {
         assertContains(script, "summary.damageTaken")
         assertContains(script, "summary.playerLife")
         assertContains(script, "Slot")
+        assertFalse(script.contains("<span>Item</span>"))
     }
 
     private fun createSession(

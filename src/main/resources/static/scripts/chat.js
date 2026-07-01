@@ -204,7 +204,6 @@ const appendTheftSummary = (summary) => {
         : summary.success
             ? "Item saqueado"
             : "Saque frustrado";
-    const itemName = summary.stolenItem?.name ?? "Nenhum";
     const slot = summary.slot ?? "Desconhecido";
 
     wrapper.innerHTML = `
@@ -229,10 +228,6 @@ const appendTheftSummary = (summary) => {
                 <div class="combat-stat">
                     <span>Sua vida</span>
                     <strong>${summary.playerLife}</strong>
-                </div>
-                <div class="combat-stat">
-                    <span>Item</span>
-                    <strong>${escapeHtml(itemName)}</strong>
                 </div>
             </div>
         </div>
@@ -264,7 +259,7 @@ const renderEquipmentItem = (entry, owner) => {
 
     return `
         <article class="equipment-card rarity-${item.rarity.toLowerCase()}">
-            <span>${slot} · ${item.category}</span>
+            <span>${equipmentLabel(slot, item.category)}</span>
             <strong>${escapeHtml(item.name)}</strong>
             <p>${escapeHtml(item.description)}</p>
             <small>${escapeHtml(item.rarity)}</small>
@@ -280,6 +275,9 @@ const renderEquipmentPanel = (selector, entries, owner) => {
 
     panel.innerHTML = entries.map((entry) => renderEquipmentItem(entry, owner)).join("");
 };
+
+const equipmentLabel = (slot, category) =>
+    slot === category ? slot : `${slot} · ${category}`;
 
 const renderPlayerStatus = (status) => {
     const panel = $("#player-status");

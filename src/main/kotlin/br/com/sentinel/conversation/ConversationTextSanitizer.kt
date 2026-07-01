@@ -74,6 +74,9 @@ internal object ConversationTextSanitizer {
             Regex("Target slot\\s*:", RegexOption.IGNORE_CASE),
             Regex("Theft success\\s*:", RegexOption.IGNORE_CASE),
             Regex("Stolen item\\s*:", RegexOption.IGNORE_CASE),
+            Regex("Perda Result", RegexOption.IGNORE_CASE),
+            Regex("Dano ao\\s*$", RegexOption.IGNORE_CASE),
+            Regex("Vida do Jogador Restante\\s*:", RegexOption.IGNORE_CASE),
         ).any { it.containsMatchIn(trimmed) }
     }
 

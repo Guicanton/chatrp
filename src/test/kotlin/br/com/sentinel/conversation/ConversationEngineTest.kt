@@ -142,6 +142,9 @@ class ConversationEngineTest {
             Slot: ARMOR
             Sucesso do Furto: Falso
             Item roubado: Não foi roubado
+            Perda Result
+            Dano ao
+            Vida do Jogador Restante: 0
 
             O Sentinel sentiu um leve arrepio ao perceber o gesto.
             """.trimIndent(),
@@ -152,6 +155,9 @@ class ConversationEngineTest {
         assertFalse(answer.contains("Slot:", ignoreCase = true))
         assertFalse(answer.contains("Sucesso do Furto:", ignoreCase = true))
         assertFalse(answer.contains("Item roubado:", ignoreCase = true))
+        assertFalse(answer.contains("Perda Result", ignoreCase = true))
+        assertFalse(answer.contains("Dano ao", ignoreCase = true))
+        assertFalse(answer.contains("Vida do Jogador Restante", ignoreCase = true))
         assertContains(answer, "O Sentinel sentiu um leve arrepio")
     }
 
