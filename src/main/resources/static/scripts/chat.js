@@ -236,13 +236,22 @@ const renderPlayerStatus = (status) => {
     const panel = $("#player-status");
     if (!panel || !status) return;
 
+    const maxLife = 20;
+    const currentLife = Math.max(0, Math.min(status.life, maxLife));
+    const lifePercent = (currentLife / maxLife) * 100;
+
     panel.innerHTML = `
         <span class="eyebrow">Seu estado</span>
         <div class="status-life">
-            <span>Vida</span>
-            <strong>${status.life}</strong>
+            <div class="status-life-label">
+                <span>Vida</span>
+                <strong>${currentLife} / 20</strong>
+            </div>
+            <div class="life-bar" aria-label="Vida ${currentLife} de ${maxLife}">
+                <div class="life-bar-fill" style="width: ${lifePercent}%"></div>
+            </div>
         </div>
-        <div class="status-grid">
+        <div class="status-list">
             <div><span>Ataque</span><strong>${status.attack}</strong></div>
             <div><span>Defesa</span><strong>${status.defense}</strong></div>
             <div><span>Agilidade</span><strong>${status.agility}</strong></div>

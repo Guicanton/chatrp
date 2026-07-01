@@ -178,6 +178,9 @@ class ReleaseRoutesTest {
 
         assertContains(script, "loadEquipmentPanel")
         assertContains(script, "renderPlayerStatus")
+        assertContains(script, "life-bar-fill")
+        assertContains(script, "status-list")
+        assertContains(script, "/ 20")
         assertContains(script, "appendTheftSuccessCard")
         assertContains(script, "rarity")
         assertContains(script, "/steal")
