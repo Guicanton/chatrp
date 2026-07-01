@@ -205,6 +205,7 @@ const appendTheftSummary = (summary) => {
             ? "Item saqueado"
             : "Saque frustrado";
     const itemName = summary.stolenItem?.name ?? "Nenhum";
+    const slot = summary.slot ?? "Desconhecido";
 
     wrapper.innerHTML = `
         <div class="combat-card">
@@ -216,6 +217,10 @@ const appendTheftSummary = (summary) => {
                 <div class="combat-stat damage-dealt">
                     <span>Resultado</span>
                     <strong>${summary.success ? "Sucesso" : "Falhou"}</strong>
+                </div>
+                <div class="combat-stat">
+                    <span>Slot</span>
+                    <strong>${escapeHtml(slot)}</strong>
                 </div>
                 <div class="combat-stat damage-taken">
                     <span>Dano sofrido</span>

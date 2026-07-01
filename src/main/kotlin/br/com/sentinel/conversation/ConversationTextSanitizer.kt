@@ -46,6 +46,9 @@ internal object ConversationTextSanitizer {
         if (line.trim().matches(Regex("Player died\\s*:\\s*(true|false)", RegexOption.IGNORE_CASE))) {
             return null
         }
+        if (isMechanicalTheftLine(line)) {
+            return null
+        }
 
         if (firstPlayerLabel(line.trimStart(), playerName) == 0) {
             return null
@@ -60,6 +63,18 @@ internal object ConversationTextSanitizer {
         val beforePlayerSpeech = withoutMemoryLabel.substring(0, playerLabel).trimEnd()
 
         return beforePlayerSpeech.ifBlank { null }
+    }
+
+    private fun isMechanicalTheftLine(line: String): Boolean {
+        val trimmed = line.trim()
+        return listOf(
+            Regex("Slot\\s*:", RegexOption.IGNORE_CASE),
+            Regex("Sucesso do Furto\\s*:", RegexOption.IGNORE_CASE),
+            Regex("Item roubado\\s*:", RegexOption.IGNORE_CASE),
+            Regex("Target slot\\s*:", RegexOption.IGNORE_CASE),
+            Regex("Theft success\\s*:", RegexOption.IGNORE_CASE),
+            Regex("Stolen item\\s*:", RegexOption.IGNORE_CASE),
+        ).any { it.containsMatchIn(trimmed) }
     }
 
     private fun removeSpeakerLabel(line: String, npcName: String): String {

@@ -601,6 +601,10 @@ button:disabled {
     gap: 10px;
 }
 
+.theft-result-message .combat-grid {
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+}
+
 .combat-stat {
     display: grid;
     gap: 4px;

@@ -194,8 +194,10 @@ class ReleaseRoutesTest {
         assertContains(script, "Resultado do furto")
         assertContains(script, "Saque frustrado")
         assertContains(script, "Item saqueado")
+        assertContains(script, "summary.slot")
         assertContains(script, "summary.damageTaken")
         assertContains(script, "summary.playerLife")
+        assertContains(script, "Slot")
     }
 
     private fun createSession(

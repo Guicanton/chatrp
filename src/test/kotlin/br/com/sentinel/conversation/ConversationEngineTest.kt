@@ -135,6 +135,27 @@ class ConversationEngineTest {
     }
 
     @Test
+    fun `npc answer removes localized theft mechanical status lines`() {
+        val answer = ConversationTextSanitizer.cleanNpcAnswer(
+            content = """
+            ## Ato de Furto
+            Slot: ARMOR
+            Sucesso do Furto: Falso
+            Item roubado: Não foi roubado
+
+            O Sentinel sentiu um leve arrepio ao perceber o gesto.
+            """.trimIndent(),
+            npcName = "The Sentinel",
+            playerName = "Aloha",
+        )
+
+        assertFalse(answer.contains("Slot:", ignoreCase = true))
+        assertFalse(answer.contains("Sucesso do Furto:", ignoreCase = true))
+        assertFalse(answer.contains("Item roubado:", ignoreCase = true))
+        assertContains(answer, "O Sentinel sentiu um leve arrepio")
+    }
+
+    @Test
     fun `attack updates combat state before narration`() {
         val repository = RecordingSessionRepository(session())
         val gateway = RecordingGateway("combat narration")
