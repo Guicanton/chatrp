@@ -85,6 +85,9 @@ class ConversationPromptBuilder {
         Narrate the theft attempt for ${player.name} and ${npc.name}.
         If successful, emphasize that the item was taken quietly and ${npc.name} did not notice.
         If failed, narrate the immediate punishment without recalculating damage.
+        Do not render a theft result heading or any mechanical summary block.
+        Do not list target slot, success, stolen item, damage, remaining life, or death status.
+        The UI will show theft numbers separately.
         Keep it concise, atmospheric, and in Portuguese Brazilian Markdown.
         """.trimIndent()
     }

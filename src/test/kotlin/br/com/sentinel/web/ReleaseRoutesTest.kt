@@ -190,8 +190,10 @@ class ReleaseRoutesTest {
     fun `conversation script renders theft failure damage summary`() {
         val script = Path("src/main/resources/static/scripts/chat.js").readText()
 
-        assertContains(script, "appendTheftFailureSummary")
-        assertContains(script, "Punição do saque")
+        assertContains(script, "appendTheftSummary")
+        assertContains(script, "Resultado do furto")
+        assertContains(script, "Saque frustrado")
+        assertContains(script, "Item saqueado")
         assertContains(script, "summary.damageTaken")
         assertContains(script, "summary.playerLife")
     }

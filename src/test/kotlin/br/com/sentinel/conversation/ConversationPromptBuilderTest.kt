@@ -14,6 +14,8 @@ import br.com.sentinel.game.session.SessionLifecycle
 import br.com.sentinel.game.session.TrustLevel
 import br.com.sentinel.game.rpg.AttackResult
 import br.com.sentinel.game.rpg.CombatResult
+import br.com.sentinel.game.equipment.EquipmentSlot
+import br.com.sentinel.game.theft.TheftResult
 import br.com.sentinel.lore.LoreChunk
 import br.com.sentinel.npc.NpcDefinition
 import kotlin.io.path.Path
@@ -102,6 +104,27 @@ class ConversationPromptBuilderTest {
         assertContains(prompt, "Write a brief combat narration in 2 to 4 short paragraphs.")
         assertContains(prompt, "Do not list mechanical numbers, remaining life, damage totals, or table-like results.")
         assertContains(prompt, "The UI will show combat numbers separately.")
+    }
+
+    @Test
+    fun `builds theft prompt for narration without mechanical field listing`() {
+        val prompt = builder.buildTheftPrompt(
+            session = session(),
+            npc = npcDefinition(),
+            result = TheftResult(
+                success = false,
+                updatedSession = session(),
+                slot = EquipmentSlot.HELMET,
+                stolenItem = null,
+                damageTaken = 3,
+                playerLife = 17,
+                playerDied = false,
+            ),
+        )
+
+        assertContains(prompt, "Do not render a theft result heading")
+        assertContains(prompt, "Do not list target slot, success, stolen item, damage, remaining life, or death status.")
+        assertContains(prompt, "The UI will show theft numbers separately.")
     }
 
     private fun session() = GameSession(

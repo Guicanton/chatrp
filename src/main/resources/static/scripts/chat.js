@@ -193,20 +193,30 @@ const appendTheftSuccessCard = (summary, narration) => {
     messages.scrollTop = messages.scrollHeight;
 };
 
-const appendTheftFailureSummary = (summary) => {
+const appendTheftSummary = (summary) => {
     const messages = $("#messages");
-    if (!messages || !summary || summary.success) return;
+    if (!messages || !summary) return;
 
     const wrapper = document.createElement("div");
-    wrapper.className = "message sentinel combat-message theft-punishment-message";
+    wrapper.className = "message sentinel combat-message theft-result-message";
+    const status = summary.playerDied
+        ? "Derrota"
+        : summary.success
+            ? "Item saqueado"
+            : "Saque frustrado";
+    const itemName = summary.stolenItem?.name ?? "Nenhum";
 
     wrapper.innerHTML = `
         <div class="combat-card">
             <div class="combat-card-header">
-                <span class="eyebrow">Punição do saque</span>
-                <strong>${summary.playerDied ? "Derrota" : "Saque frustrado"}</strong>
+                <span class="eyebrow">Resultado do furto</span>
+                <strong>${status}</strong>
             </div>
-            <div class="combat-grid theft-grid">
+            <div class="combat-grid">
+                <div class="combat-stat damage-dealt">
+                    <span>Resultado</span>
+                    <strong>${summary.success ? "Sucesso" : "Falhou"}</strong>
+                </div>
                 <div class="combat-stat damage-taken">
                     <span>Dano sofrido</span>
                     <strong>${summary.damageTaken}</strong>
@@ -214,6 +224,10 @@ const appendTheftFailureSummary = (summary) => {
                 <div class="combat-stat">
                     <span>Sua vida</span>
                     <strong>${summary.playerLife}</strong>
+                </div>
+                <div class="combat-stat">
+                    <span>Item</span>
+                    <strong>${escapeHtml(itemName)}</strong>
                 </div>
             </div>
         </div>
@@ -398,9 +412,10 @@ const sendStealAction = async (npcId, slot) => {
         const body = await response.json();
 
         if (body.theftSummary?.success) {
+            appendTheftSummary(body.theftSummary);
             appendTheftSuccessCard(body.theftSummary, body.answer);
         } else {
-            appendTheftFailureSummary(body.theftSummary);
+            appendTheftSummary(body.theftSummary);
             appendMessage("sentinel", body.answer ?? "*O saque falha.*");
         }
         if (body.equipment) {
