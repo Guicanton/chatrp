@@ -80,7 +80,7 @@ class ConversationPromptBuilder {
         Stolen item: $itemName
         Damage taken by player: ${result.damageTaken}
         Player remaining life: ${result.playerLife}
-        Player died: ${result.playerDied}
+        Player consequence: ${playerConsequence(result.playerDied)}
 
         Narrate the theft attempt for ${player.name} and ${npc.name}.
         If successful, emphasize that the item was taken quietly and ${npc.name} did not notice.
@@ -110,6 +110,13 @@ class ConversationPromptBuilder {
         Narration uses italic text. Sound effects use bold text. Dialogue uses plain text.
         """.trimIndent()
     }
+
+    private fun playerConsequence(playerDied: Boolean): String =
+        if (playerDied) {
+            "The attempted theft ended the player's timeline. Describe the fall as a narrative consequence."
+        } else {
+            "The player survived the immediate consequence."
+        }
 
     private fun wisdomGuidance(wisdom: Int): String =
         when {

@@ -43,6 +43,10 @@ internal object ConversationTextSanitizer {
             .trim()
 
     private fun cleanNpcAnswerLine(line: String, npcName: String, playerName: String): String? {
+        if (line.trim().matches(Regex("Player died\\s*:\\s*(true|false)", RegexOption.IGNORE_CASE))) {
+            return null
+        }
+
         if (firstPlayerLabel(line.trimStart(), playerName) == 0) {
             return null
         }

@@ -119,6 +119,22 @@ class ConversationEngineTest {
     }
 
     @Test
+    fun `npc answer removes mechanical player death status lines`() {
+        val answer = ConversationTextSanitizer.cleanNpcAnswer(
+            content = """
+            Nadinux tentou roubá-lo sem ser notado.
+            Player died: true
+            Nadinux sentiu a dor do golpe fatal e desmoronou.
+            """.trimIndent(),
+            npcName = "The Sentinel",
+            playerName = "Nadinux",
+        )
+
+        assertFalse(answer.contains("Player died:", ignoreCase = true))
+        assertContains(answer, "Nadinux sentiu a dor")
+    }
+
+    @Test
     fun `attack updates combat state before narration`() {
         val repository = RecordingSessionRepository(session())
         val gateway = RecordingGateway("combat narration")

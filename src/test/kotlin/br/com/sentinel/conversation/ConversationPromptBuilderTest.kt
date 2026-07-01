@@ -125,6 +125,7 @@ class ConversationPromptBuilderTest {
         assertContains(prompt, "Do not render a theft result heading")
         assertContains(prompt, "Do not list target slot, success, stolen item, damage, remaining life, or death status.")
         assertContains(prompt, "The UI will show theft numbers separately.")
+        assertFalse(prompt.contains("Player died:", ignoreCase = true))
     }
 
     private fun session() = GameSession(
