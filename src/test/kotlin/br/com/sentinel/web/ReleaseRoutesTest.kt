@@ -186,6 +186,16 @@ class ReleaseRoutesTest {
         assertContains(script, "/steal")
     }
 
+    @Test
+    fun `conversation script renders theft failure damage summary`() {
+        val script = Path("src/main/resources/static/scripts/chat.js").readText()
+
+        assertContains(script, "appendTheftFailureSummary")
+        assertContains(script, "Punição do saque")
+        assertContains(script, "summary.damageTaken")
+        assertContains(script, "summary.playerLife")
+    }
+
     private fun createSession(
         payload: String = """{"name":"Ayla","attack":3,"defense":2,"agility":1,"wisdom":4}""",
     ): String {

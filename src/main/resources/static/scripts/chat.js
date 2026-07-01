@@ -193,6 +193,36 @@ const appendTheftSuccessCard = (summary, narration) => {
     messages.scrollTop = messages.scrollHeight;
 };
 
+const appendTheftFailureSummary = (summary) => {
+    const messages = $("#messages");
+    if (!messages || !summary || summary.success) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "message sentinel combat-message theft-punishment-message";
+
+    wrapper.innerHTML = `
+        <div class="combat-card">
+            <div class="combat-card-header">
+                <span class="eyebrow">Punição do saque</span>
+                <strong>${summary.playerDied ? "Derrota" : "Saque frustrado"}</strong>
+            </div>
+            <div class="combat-grid theft-grid">
+                <div class="combat-stat damage-taken">
+                    <span>Dano sofrido</span>
+                    <strong>${summary.damageTaken}</strong>
+                </div>
+                <div class="combat-stat">
+                    <span>Sua vida</span>
+                    <strong>${summary.playerLife}</strong>
+                </div>
+            </div>
+        </div>
+    `;
+
+    messages.appendChild(wrapper);
+    messages.scrollTop = messages.scrollHeight;
+};
+
 const renderEquipmentItem = (entry, owner) => {
     const slot = entry.slot;
     const item = entry.item;
@@ -370,6 +400,7 @@ const sendStealAction = async (npcId, slot) => {
         if (body.theftSummary?.success) {
             appendTheftSuccessCard(body.theftSummary, body.answer);
         } else {
+            appendTheftFailureSummary(body.theftSummary);
             appendMessage("sentinel", body.answer ?? "*O saque falha.*");
         }
         if (body.equipment) {
