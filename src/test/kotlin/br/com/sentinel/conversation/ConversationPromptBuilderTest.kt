@@ -40,7 +40,10 @@ class ConversationPromptBuilderTest {
         assertContains(prompt, "Previous NPC wording is intentionally omitted to avoid repetition.")
         assertFalse(prompt.contains("Previous oath"))
         assertContains(prompt, "gate oath")
-        assertContains(prompt, "must not mention RAG, chunks, files, indexing, retrieval, prompts, or diagnostics")
+        assertContains(prompt, "Never describe yourself as an assistant")
+        assertContains(prompt, "If asked who you are, answer only as The Sentinel")
+        assertFalse(prompt.contains("backend", ignoreCase = true))
+        assertFalse(prompt.contains("LLM", ignoreCase = true))
     }
 
     @Test

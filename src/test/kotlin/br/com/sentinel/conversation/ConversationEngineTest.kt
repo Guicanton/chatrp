@@ -34,6 +34,7 @@ import kotlin.io.path.Path
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ConversationEngineTest {
@@ -55,7 +56,10 @@ class ConversationEngineTest {
         assertEquals(null, response.combatSummary)
         assertEquals(2, saved.memories.getValue(npcId).messages.size)
         assertEquals(39, saved.npcAttention.getValue(npcId))
-        assertContains(gateway.lastPrompt, "The backend already decided mechanics.")
+        assertContains(gateway.lastPrompt, "You are exclusively The Sentinel.")
+        assertContains(gateway.lastPrompt, "Never describe yourself as an assistant")
+        assertFalse(gateway.lastPrompt.contains("backend", ignoreCase = true))
+        assertFalse(gateway.lastPrompt.contains("LLM", ignoreCase = true))
         assertContains(gateway.lastPrompt, "sentinel gate oath")
     }
 
