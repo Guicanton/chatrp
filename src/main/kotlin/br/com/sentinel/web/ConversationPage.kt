@@ -85,6 +85,10 @@ object ConversationPage {
                     }
                     div {
                         classes = setOf("equipment-panel", "player-equipment-panel")
+                        div {
+                            id = "player-status"
+                            classes = setOf("player-status")
+                        }
                         span {
                             classes = setOf("eyebrow")
                             +"Seus equipamentos"

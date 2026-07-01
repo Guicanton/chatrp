@@ -68,9 +68,18 @@ data class EquipmentSlotResponse(
     val item: EquipmentItemResponse?,
 )
 
+data class PlayerStatusResponse(
+    val life: Int,
+    val attack: Int,
+    val defense: Int,
+    val agility: Int,
+    val wisdom: Int,
+)
+
 data class EquipmentStateResponse(
     val npc: List<EquipmentSlotResponse>,
     val player: List<EquipmentSlotResponse>,
+    val playerStatus: PlayerStatusResponse,
     val npcAttention: Int,
 )
 

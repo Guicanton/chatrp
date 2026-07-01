@@ -138,6 +138,11 @@ class ReleaseRoutesTest {
 
         mockMvc.perform(get("/api/session/$sessionId/npc/sentinel/equipment"))
             .andExpect(status().isOk)
+            .andExpect(jsonPath("$.playerStatus.life").value(20))
+            .andExpect(jsonPath("$.playerStatus.attack").value(0))
+            .andExpect(jsonPath("$.playerStatus.defense").value(0))
+            .andExpect(jsonPath("$.playerStatus.agility").value(10))
+            .andExpect(jsonPath("$.playerStatus.wisdom").value(0))
             .andExpect(jsonPath("$.npc[0].slot").value("HAND_WEAPON"))
             .andExpect(jsonPath("$.npc[0].item.name").value("Giant Sword"))
             .andExpect(jsonPath("$.npc[0].item.attackBonus").doesNotExist())
@@ -161,6 +166,8 @@ class ReleaseRoutesTest {
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.theftSummary.success").value(true))
             .andExpect(jsonPath("$.theftSummary.stolenItem.name").value("Giant Sword"))
+            .andExpect(jsonPath("$.equipment.playerStatus.attack").value(7))
+            .andExpect(jsonPath("$.equipment.playerStatus.defense").value(0))
             .andExpect(jsonPath("$.equipment.player[0].item.attackBonus").value(7))
             .andExpect(jsonPath("$.equipment.player[0].item.defenseBonus").value(0))
     }
@@ -170,6 +177,7 @@ class ReleaseRoutesTest {
         val script = Path("src/main/resources/static/scripts/chat.js").readText()
 
         assertContains(script, "loadEquipmentPanel")
+        assertContains(script, "renderPlayerStatus")
         assertContains(script, "appendTheftSuccessCard")
         assertContains(script, "rarity")
         assertContains(script, "/steal")

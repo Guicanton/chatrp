@@ -232,6 +232,25 @@ const renderEquipmentPanel = (selector, entries, owner) => {
     panel.innerHTML = entries.map((entry) => renderEquipmentItem(entry, owner)).join("");
 };
 
+const renderPlayerStatus = (status) => {
+    const panel = $("#player-status");
+    if (!panel || !status) return;
+
+    panel.innerHTML = `
+        <span class="eyebrow">Seu estado</span>
+        <div class="status-life">
+            <span>Vida</span>
+            <strong>${status.life}</strong>
+        </div>
+        <div class="status-grid">
+            <div><span>Ataque</span><strong>${status.attack}</strong></div>
+            <div><span>Defesa</span><strong>${status.defense}</strong></div>
+            <div><span>Agilidade</span><strong>${status.agility}</strong></div>
+            <div><span>Sabedoria</span><strong>${status.wisdom}</strong></div>
+        </div>
+    `;
+};
+
 const loadEquipmentPanel = async (npcId) => {
     const sessionId = sessionStorage.getItem(sessionKey);
     if (!sessionId) return;
@@ -243,6 +262,7 @@ const loadEquipmentPanel = async (npcId) => {
 
         renderEquipmentPanel("#npc-equipment", body.npc ?? [], "npc");
         renderEquipmentPanel("#player-equipment", body.player ?? [], "player");
+        renderPlayerStatus(body.playerStatus);
     } catch {
         renderEquipmentPanel("#npc-equipment", [], "npc");
         renderEquipmentPanel("#player-equipment", [], "player");
@@ -346,6 +366,7 @@ const sendStealAction = async (npcId, slot) => {
         if (body.equipment) {
             renderEquipmentPanel("#npc-equipment", body.equipment.npc ?? [], "npc");
             renderEquipmentPanel("#player-equipment", body.equipment.player ?? [], "player");
+            renderPlayerStatus(body.equipment.playerStatus);
         } else {
             await loadEquipmentPanel(npcId);
         }

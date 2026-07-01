@@ -187,10 +187,19 @@ class ChatController(
     private fun equipmentState(sessionId: SessionId, npcId: NpcId): EquipmentStateResponse {
         npcCatalog.find(npcId)
         val session = repository.findById(sessionId) ?: error("Session not found: ${sessionId.value}.")
+        val player = session.player ?: error("Session has no player: ${sessionId.value}.")
+        val effectiveAttributes = equipmentCatalog.effectiveAttributes(player.attributes, session.playerEquipment)
 
         return EquipmentStateResponse(
             npc = session.npcEquipment[npcId].orEmptySlots(revealBonuses = false),
             player = session.playerEquipment.toSlots(revealBonuses = true),
+            playerStatus = PlayerStatusResponse(
+                life = player.life.value,
+                attack = effectiveAttributes.attack,
+                defense = effectiveAttributes.defense,
+                agility = effectiveAttributes.agility,
+                wisdom = effectiveAttributes.wisdom,
+            ),
             npcAttention = session.npcAttention[npcId] ?: 0,
         )
     }
