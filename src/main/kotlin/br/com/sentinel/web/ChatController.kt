@@ -3,6 +3,11 @@ package br.com.sentinel.web
 import br.com.sentinel.conversation.ConversationAction
 import br.com.sentinel.conversation.ConversationEngine
 import br.com.sentinel.conversation.CombatSummary
+import br.com.sentinel.conversation.TheftSummary
+import br.com.sentinel.game.equipment.EquipmentCatalog
+import br.com.sentinel.game.equipment.EquipmentDefinition
+import br.com.sentinel.game.equipment.EquipmentLoadout
+import br.com.sentinel.game.equipment.EquipmentSlot
 import br.com.sentinel.game.session.CharacterCreationRequest
 import br.com.sentinel.game.session.CharacterCreationService
 import br.com.sentinel.game.session.GameSessionRepository
@@ -23,6 +28,7 @@ class ChatController(
     private val repository: GameSessionRepository,
     private val npcCatalog: NpcCatalog,
     private val conversationEngine: ConversationEngine,
+    private val equipmentCatalog: EquipmentCatalog = EquipmentCatalog(),
     private val worldStateEngine: WorldStateEngine = WorldStateEngine(),
 ) {
     @GetMapping("/", produces = [MediaType.TEXT_HTML_VALUE])
@@ -86,6 +92,13 @@ class ChatController(
         return ConversationHistoryResponse(messages)
     }
 
+    @GetMapping("/api/session/{sessionId}/npc/{npcId}/equipment")
+    fun equipment(
+        @PathVariable sessionId: String,
+        @PathVariable npcId: String,
+    ): EquipmentStateResponse =
+        equipmentState(SessionId(sessionId), NpcId(npcId))
+
     @PostMapping("/api/session/{sessionId}/npc/{npcId}/talk")
     fun talk(
         @PathVariable sessionId: String,
@@ -102,6 +115,7 @@ class ChatController(
             answer = result.answer,
             sessionEnded = result.sessionEnded,
             combatSummary = result.combatSummary?.toResponse(),
+            theftSummary = result.theftSummary?.toResponse(),
         )
     }
 
@@ -121,6 +135,30 @@ class ChatController(
             answer = result.answer,
             sessionEnded = result.sessionEnded,
             combatSummary = result.combatSummary?.toResponse(),
+            theftSummary = result.theftSummary?.toResponse(),
+        )
+    }
+
+    @PostMapping("/api/session/{sessionId}/npc/{npcId}/steal")
+    fun steal(
+        @PathVariable sessionId: String,
+        @PathVariable npcId: String,
+        @RequestBody request: StealRequest,
+    ): ConversationResponse {
+        val id = SessionId(sessionId)
+        val npc = NpcId(npcId)
+        val result = conversationEngine.handle(
+            sessionId = id,
+            npcId = npc,
+            action = ConversationAction.Steal(EquipmentSlot.valueOf(request.slot)),
+        )
+
+        return ConversationResponse(
+            answer = result.answer,
+            sessionEnded = result.sessionEnded,
+            combatSummary = result.combatSummary?.toResponse(),
+            theftSummary = result.theftSummary?.toResponse(),
+            equipment = equipmentState(id, npc),
         )
     }
 
@@ -134,5 +172,50 @@ class ChatController(
             npcCounterattackDodged = npcCounterattackDodged,
             npcDied = npcDied,
             playerDied = playerDied,
+        )
+
+    private fun TheftSummary.toResponse(): TheftSummaryResponse =
+        TheftSummaryResponse(
+            success = success,
+            slot = slot.name,
+            stolenItem = stolenItem?.toResponse(revealBonuses = true),
+            damageTaken = damageTaken,
+            playerLife = playerLife,
+            playerDied = playerDied,
+        )
+
+    private fun equipmentState(sessionId: SessionId, npcId: NpcId): EquipmentStateResponse {
+        npcCatalog.find(npcId)
+        val session = repository.findById(sessionId) ?: error("Session not found: ${sessionId.value}.")
+
+        return EquipmentStateResponse(
+            npc = session.npcEquipment[npcId].orEmptySlots(revealBonuses = false),
+            player = session.playerEquipment.toSlots(revealBonuses = true),
+            npcAttention = session.npcAttention[npcId] ?: 0,
+        )
+    }
+
+    private fun EquipmentLoadout?.orEmptySlots(revealBonuses: Boolean): List<EquipmentSlotResponse> =
+        (this ?: EquipmentLoadout()).toSlots(revealBonuses)
+
+    private fun EquipmentLoadout.toSlots(revealBonuses: Boolean): List<EquipmentSlotResponse> =
+        EquipmentSlot.entries.map { slot ->
+            val item = get(slot)
+                ?.let(equipmentCatalog::find)
+                ?.toResponse(revealBonuses)
+
+            EquipmentSlotResponse(slot = slot.name, item = item)
+        }
+
+    private fun EquipmentDefinition.toResponse(revealBonuses: Boolean): EquipmentItemResponse =
+        EquipmentItemResponse(
+            id = id.value,
+            name = name,
+            slot = slot.name,
+            category = category.name,
+            rarity = rarity.name,
+            description = description,
+            attackBonus = attackBonus.takeIf { revealBonuses },
+            defenseBonus = defenseBonus.takeIf { revealBonuses },
         )
 }

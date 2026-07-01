@@ -1,0 +1,22 @@
+[
+  {
+    "id": "sentinel",
+    "name": "The Sentinel",
+    "portrait": "/images/npcs/sentinel.png",
+    "location": "gate",
+    "initialTrust": 30,
+    "attention": 40,
+    "attributes": {
+      "attack": 5,
+      "defense": 1,
+      "agility": 0,
+      "wisdom": 4
+    },
+    "equipment": {
+      "handWeapon": "giant_sword",
+      "shield": "blessed_shield",
+      "armor": "golden_armor",
+      "helmet": "royal_helmet"
+    }
+  }
+]

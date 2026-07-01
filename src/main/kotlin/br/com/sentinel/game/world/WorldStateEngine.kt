@@ -35,6 +35,14 @@ class WorldStateEngine {
         )
     }
 
+    fun reduceNpcAttention(session: GameSession, npcId: NpcId, amount: Int = 1): GameSession {
+        val current = session.npcAttention[npcId] ?: return session
+
+        return session.copy(
+            npcAttention = session.npcAttention + (npcId to (current - amount).coerceAtLeast(0)),
+        )
+    }
+
     fun endTimeline(session: GameSession): GameSession =
         session.copy(lifecycle = SessionLifecycle.ENDED)
 }

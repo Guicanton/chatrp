@@ -1,6 +1,8 @@
 package br.com.sentinel.conversation
 
 import br.com.sentinel.ai.ChatGateway
+import br.com.sentinel.game.equipment.EquipmentCatalog
+import br.com.sentinel.game.equipment.EquipmentLoadout
 import br.com.sentinel.game.rpg.CombatResult
 import br.com.sentinel.game.rpg.RpgEngine
 import br.com.sentinel.game.session.GameSession
@@ -10,6 +12,8 @@ import br.com.sentinel.game.session.NpcId
 import br.com.sentinel.game.session.NpcStatus
 import br.com.sentinel.game.session.SessionId
 import br.com.sentinel.game.session.SessionLifecycle
+import br.com.sentinel.game.theft.TheftEngine
+import br.com.sentinel.game.theft.TheftResult
 import br.com.sentinel.game.world.WorldStateEngine
 import br.com.sentinel.lore.InMemoryLoreStore
 import br.com.sentinel.lore.LoreVisibilityFilter
@@ -25,6 +29,8 @@ class ConversationEngine(
     private val planner: ConversationPlanner,
     private val promptBuilder: ConversationPromptBuilder,
     private val rpgEngine: RpgEngine = RpgEngine(),
+    private val theftEngine: TheftEngine = TheftEngine(),
+    private val equipmentCatalog: EquipmentCatalog = EquipmentCatalog(),
     private val worldStateEngine: WorldStateEngine = WorldStateEngine(),
     private val gateway: ChatGateway,
 ) {
@@ -40,6 +46,7 @@ class ConversationEngine(
         return when (plan.intent) {
             PlayerIntent.TALK -> handleTalk(session, npcId, npc, plan.text)
             PlayerIntent.ATTACK -> handleAttack(session, npcId, npc, plan.text)
+            PlayerIntent.STEAL -> handleSteal(session, npcId, npc, action as ConversationAction.Steal)
         }
     }
 
@@ -61,6 +68,7 @@ class ConversationEngine(
         val updated = session
             .append(npcId, "player", message)
             .append(npcId, npc.name, answer)
+            .let { worldStateEngine.reduceNpcAttention(it, npcId) }
 
         repository.save(updated)
         return ConversationResult(answer = answer, sessionEnded = updated.lifecycle == SessionLifecycle.ENDED)
@@ -76,7 +84,16 @@ class ConversationEngine(
 
         val player = requireNotNull(session.player)
         val npcState = session.npcs.getValue(npcId)
-        val combat = rpgEngine.playerAttacks(player, npcState, flavor)
+        val combat = rpgEngine.playerAttacks(
+            player = player,
+            npc = npcState,
+            flavor = flavor,
+            playerAttributes = equipmentCatalog.effectiveAttributes(player.attributes, session.playerEquipment),
+            npcAttributes = equipmentCatalog.effectiveAttributes(
+                npcState.attributes,
+                session.npcEquipment[npcId] ?: EquipmentLoadout(),
+            ),
+        )
         val sessionAfterCombat = session.copy(
             player = combat.updatedPlayer,
             npcs = session.npcs + (npcId to combat.updatedNpc),
@@ -95,6 +112,32 @@ class ConversationEngine(
             answer = answer,
             sessionEnded = updated.lifecycle == SessionLifecycle.ENDED,
             combatSummary = combat.toSummary(),
+        )
+    }
+
+    private fun handleSteal(
+        session: GameSession,
+        npcId: NpcId,
+        npc: br.com.sentinel.npc.NpcDefinition,
+        action: ConversationAction.Steal,
+    ): ConversationResult {
+        val theft = theftEngine.attemptSteal(session, npcId, action.slot)
+        val sessionAfterTheft = theft.updatedSession.let {
+            if (theft.playerDied) worldStateEngine.endTimeline(it) else it
+        }
+
+        val prompt = promptBuilder.buildTheftPrompt(sessionAfterTheft, npc, theft)
+        val player = requireNotNull(session.player)
+        val answer = generateAnswer(prompt, npc.name, player.name, session.previousNpcAnswers(npcId))
+        val updated = sessionAfterTheft
+            .append(npcId, "player", "Saque: ${action.slot}")
+            .append(npcId, npc.name, answer)
+
+        repository.save(updated)
+        return ConversationResult(
+            answer = answer,
+            sessionEnded = updated.lifecycle == SessionLifecycle.ENDED,
+            theftSummary = theft.toSummary(),
         )
     }
 
@@ -126,6 +169,16 @@ class ConversationEngine(
             playerAttackDodged = playerAttack.dodged,
             npcCounterattackDodged = npcCounterattack?.dodged ?: false,
             npcDied = npcDied,
+            playerDied = playerDied,
+        )
+
+    private fun TheftResult.toSummary(): TheftSummary =
+        TheftSummary(
+            success = success,
+            slot = slot,
+            stolenItem = stolenItem,
+            damageTaken = damageTaken,
+            playerLife = playerLife,
             playerDied = playerDied,
         )
 }

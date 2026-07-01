@@ -43,6 +43,12 @@ class CharacterCreationService(
         val trust = npcCatalog.all().associate { definition ->
             definition.id to TrustLevel(definition.initialTrust.coerceIn(0, 100))
         }
+        val npcEquipment = npcCatalog.all().associate { definition ->
+            definition.id to definition.equipment
+        }
+        val npcAttention = npcCatalog.all().associate { definition ->
+            definition.id to definition.attention
+        }
 
         return GameSession(
             id = SessionId(UUID.randomUUID().toString()),
@@ -52,6 +58,8 @@ class CharacterCreationService(
             trust = trust,
             worldFlags = emptySet(),
             lifecycle = SessionLifecycle.NPC_SELECTION,
+            npcEquipment = npcEquipment,
+            npcAttention = npcAttention,
         )
     }
 }

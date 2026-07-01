@@ -84,6 +84,25 @@ class RpgEngineTest {
         assertEquals(0, result.updatedPlayer.life.value)
     }
 
+    @Test
+    fun `combat can use effective attributes without replacing base character attributes`() {
+        val engine = RpgEngine(FixedDiceRoller(10, 1))
+        val player = PlayerCharacter("Ayla", Life(20), attributes(attack = 1, defense = 1, agility = 0, wisdom = 4))
+        val npc = npc(life = 100, attributes = attributes(attack = 2, defense = 1, agility = 0, wisdom = 0))
+
+        val result = engine.playerAttacks(
+            player = player,
+            npc = npc,
+            flavor = "Equipped strike",
+            playerAttributes = attributes(attack = 8, defense = 1, agility = 0, wisdom = 4),
+            npcAttributes = attributes(attack = 2, defense = 6, agility = 0, wisdom = 0),
+        )
+
+        assertEquals(12, result.playerAttack.damage)
+        assertEquals(1, result.updatedPlayer.attributes.attack)
+        assertEquals(2, result.updatedNpc.attributes.attack)
+    }
+
     private fun attributes(attack: Int, defense: Int, agility: Int, wisdom: Int) =
         CharacterAttributes(attack, defense, agility, wisdom)
 

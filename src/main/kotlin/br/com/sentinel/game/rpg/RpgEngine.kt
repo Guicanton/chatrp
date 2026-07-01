@@ -35,12 +35,18 @@ class RpgEngine(private val diceRoller: DiceRoller = RandomDiceRoller()) {
         )
     }
 
-    fun playerAttacks(player: PlayerCharacter, npc: NpcState, flavor: String): CombatResult {
+    fun playerAttacks(
+        player: PlayerCharacter,
+        npc: NpcState,
+        flavor: String,
+        playerAttributes: CharacterAttributes = player.attributes,
+        npcAttributes: CharacterAttributes = npc.attributes,
+    ): CombatResult {
         require(npc.status == NpcStatus.ALIVE) { "Dead NPCs cannot be attacked." }
 
         val playerAttack = resolveAttack(
-            attacker = player.attributes,
-            defender = npc.attributes,
+            attacker = playerAttributes,
+            defender = npcAttributes,
             defenderLife = npc.life,
             flavor = flavor,
         )
@@ -61,8 +67,8 @@ class RpgEngine(private val diceRoller: DiceRoller = RandomDiceRoller()) {
         }
 
         val counterattack = resolveAttack(
-            attacker = npc.attributes,
-            defender = player.attributes,
+            attacker = npcAttributes,
+            defender = playerAttributes,
             defenderLife = player.life,
         )
         val updatedPlayer = player.copy(life = counterattack.remainingLife)

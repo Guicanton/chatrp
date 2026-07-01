@@ -20,6 +20,10 @@ data class AttackRequest(
     val flavor: String,
 )
 
+data class StealRequest(
+    val slot: String,
+)
+
 data class CombatSummaryResponse(
     val damageDealt: Int,
     val damageTaken: Int,
@@ -35,6 +39,8 @@ data class ConversationResponse(
     val answer: String,
     val sessionEnded: Boolean,
     val combatSummary: CombatSummaryResponse? = null,
+    val theftSummary: TheftSummaryResponse? = null,
+    val equipment: EquipmentStateResponse? = null,
 )
 
 data class ConversationHistoryMessageResponse(
@@ -44,4 +50,35 @@ data class ConversationHistoryMessageResponse(
 
 data class ConversationHistoryResponse(
     val messages: List<ConversationHistoryMessageResponse>,
+)
+
+data class EquipmentItemResponse(
+    val id: String,
+    val name: String,
+    val slot: String,
+    val category: String,
+    val rarity: String,
+    val description: String,
+    val attackBonus: Int? = null,
+    val defenseBonus: Int? = null,
+)
+
+data class EquipmentSlotResponse(
+    val slot: String,
+    val item: EquipmentItemResponse?,
+)
+
+data class EquipmentStateResponse(
+    val npc: List<EquipmentSlotResponse>,
+    val player: List<EquipmentSlotResponse>,
+    val npcAttention: Int,
+)
+
+data class TheftSummaryResponse(
+    val success: Boolean,
+    val slot: String,
+    val stolenItem: EquipmentItemResponse?,
+    val damageTaken: Int,
+    val playerLife: Int,
+    val playerDied: Boolean,
 )

@@ -62,6 +62,17 @@ object ConversationPage {
                         }
                     }
                     div {
+                        classes = setOf("equipment-panel", "npc-equipment-panel")
+                        span {
+                            classes = setOf("eyebrow")
+                            +"Equipamentos do NPC"
+                        }
+                        div {
+                            id = "npc-equipment"
+                            classes = setOf("equipment-list")
+                        }
+                    }
+                    div {
                         id = "messages"
                         classes = setOf("messages", "narrative-messages")
                         div {
@@ -70,6 +81,17 @@ object ConversationPage {
                                 classes = setOf("message-markdown")
                                 +"*${npc.name} observa sua chegada em silêncio.*"
                             }
+                        }
+                    }
+                    div {
+                        classes = setOf("equipment-panel", "player-equipment-panel")
+                        span {
+                            classes = setOf("eyebrow")
+                            +"Seus equipamentos"
+                        }
+                        div {
+                            id = "player-equipment"
+                            classes = setOf("equipment-list")
                         }
                     }
                     div {

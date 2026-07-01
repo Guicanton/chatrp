@@ -1,6 +1,13 @@
 package br.com.sentinel.conversation
 
 import br.com.sentinel.ai.ChatGateway
+import br.com.sentinel.game.equipment.EquipmentCatalog
+import br.com.sentinel.game.equipment.EquipmentCategory
+import br.com.sentinel.game.equipment.EquipmentDefinition
+import br.com.sentinel.game.equipment.EquipmentId
+import br.com.sentinel.game.equipment.EquipmentLoadout
+import br.com.sentinel.game.equipment.EquipmentRarity
+import br.com.sentinel.game.equipment.EquipmentSlot
 import br.com.sentinel.game.rpg.DiceRoller
 import br.com.sentinel.game.rpg.RpgEngine
 import br.com.sentinel.game.session.CharacterAttributes
@@ -16,6 +23,7 @@ import br.com.sentinel.game.session.PlayerCharacter
 import br.com.sentinel.game.session.SessionId
 import br.com.sentinel.game.session.SessionLifecycle
 import br.com.sentinel.game.session.TrustLevel
+import br.com.sentinel.game.theft.TheftEngine
 import br.com.sentinel.game.world.WorldStateEngine
 import br.com.sentinel.lore.InMemoryLoreStore
 import br.com.sentinel.lore.LoreChunk
@@ -46,6 +54,7 @@ class ConversationEngineTest {
         assertEquals("narrated answer", response.answer)
         assertEquals(null, response.combatSummary)
         assertEquals(2, saved.memories.getValue(npcId).messages.size)
+        assertEquals(39, saved.npcAttention.getValue(npcId))
         assertContains(gateway.lastPrompt, "The backend already decided mechanics.")
         assertContains(gateway.lastPrompt, "sentinel gate oath")
     }
@@ -153,11 +162,42 @@ class ConversationEngineTest {
         assertEquals(0, response.combatSummary?.playerLife)
     }
 
+    @Test
+    fun `steal moves equipment before narration`() {
+        val equipmentCatalog = equipmentCatalog()
+        val diceRoller = FixedDiceRoller(20)
+        val repository = RecordingSessionRepository(
+            session().copy(
+                npcEquipment = mapOf(npcId to EquipmentLoadout(handWeapon = EquipmentId("giant_sword"))),
+                npcAttention = mapOf(npcId to 10),
+            ),
+        )
+        val gateway = RecordingGateway("theft narration")
+        val engine = engine(
+            repository = repository,
+            gateway = gateway,
+            store = InMemoryLoreStore(maxChunks = 5),
+            theftEngine = TheftEngine(diceRoller, RpgEngine(diceRoller), equipmentCatalog),
+            equipmentCatalog = equipmentCatalog,
+        )
+
+        val response = engine.handle(sessionId, npcId, ConversationAction.Steal(EquipmentSlot.HAND_WEAPON))
+
+        assertEquals("theft narration", response.answer)
+        assertEquals(true, response.theftSummary?.success)
+        assertEquals("giant_sword", response.theftSummary?.stolenItem?.id?.value)
+        assertEquals(null, repository.saved.npcEquipment.getValue(npcId).handWeapon)
+        assertEquals("giant_sword", repository.saved.playerEquipment.handWeapon?.value)
+        assertContains(gateway.lastPrompt, "Theft success: true")
+    }
+
     private fun engine(
         repository: RecordingSessionRepository,
         gateway: RecordingGateway,
         store: InMemoryLoreStore,
         rpgEngine: RpgEngine = RpgEngine(),
+        theftEngine: TheftEngine = TheftEngine(),
+        equipmentCatalog: EquipmentCatalog = EquipmentCatalog.empty(),
     ) = ConversationEngine(
         repository = repository,
         npcCatalog = NpcCatalog(listOf(npcDefinition())),
@@ -166,6 +206,8 @@ class ConversationEngineTest {
         planner = ConversationPlanner(),
         promptBuilder = ConversationPromptBuilder(),
         rpgEngine = rpgEngine,
+        theftEngine = theftEngine,
+        equipmentCatalog = equipmentCatalog,
         worldStateEngine = WorldStateEngine(),
         gateway = gateway,
     )
@@ -178,6 +220,7 @@ class ConversationEngineTest {
         trust = mapOf(npcId to TrustLevel(30)),
         worldFlags = emptySet(),
         lifecycle = SessionLifecycle.CONVERSATION,
+        npcAttention = mapOf(npcId to 40),
     )
 
     private fun npcDefinition() = NpcDefinition(
@@ -187,6 +230,21 @@ class ConversationEngineTest {
         location = "gate",
         initialTrust = 30,
         attributes = CharacterAttributes(6, 2, 0, 4),
+    )
+
+    private fun equipmentCatalog() = EquipmentCatalog(
+        listOf(
+            EquipmentDefinition(
+                id = EquipmentId("giant_sword"),
+                name = "Giant Sword",
+                slot = EquipmentSlot.HAND_WEAPON,
+                category = EquipmentCategory.SWORD,
+                rarity = EquipmentRarity.RARE,
+                attackBonus = 7,
+                defenseBonus = 0,
+                description = "A blade too large for ordinary hands.",
+            ),
+        ),
     )
 
     private class RecordingSessionRepository(initial: GameSession) : GameSessionRepository {

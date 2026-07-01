@@ -1,0 +1,46 @@
+[
+  {
+    "id": "giant_sword",
+    "name": "Giant Sword",
+    "slot": "HAND_WEAPON",
+    "category": "SWORD",
+    "rarity": "RARE",
+    "attackBonus": 7,
+    "defenseBonus": 0,
+    "description": "A blade too large for ordinary hands, balanced by old battlefield magic.",
+    "loreRef": "items.giant_sword"
+  },
+  {
+    "id": "blessed_shield",
+    "name": "Blessed Shield",
+    "slot": "SHIELD",
+    "category": "SHIELD",
+    "rarity": "EPIC",
+    "attackBonus": 0,
+    "defenseBonus": 5,
+    "description": "A polished shield marked with a vow of protection.",
+    "loreRef": "items.blessed_shield"
+  },
+  {
+    "id": "golden_armor",
+    "name": "Golden Armor",
+    "slot": "ARMOR",
+    "category": "ARMOR",
+    "rarity": "LEGENDARY",
+    "attackBonus": 0,
+    "defenseBonus": 8,
+    "description": "Ancient plate that catches torchlight like a contained sunrise.",
+    "loreRef": "items.golden_armor"
+  },
+  {
+    "id": "royal_helmet",
+    "name": "Royal Helmet",
+    "slot": "HELMET",
+    "category": "HELMET",
+    "rarity": "RARE",
+    "attackBonus": 0,
+    "defenseBonus": 3,
+    "description": "A crested helm once worn by the guardians of sealed roads.",
+    "loreRef": "items.royal_helmet"
+  }
+]

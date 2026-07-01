@@ -4,9 +4,12 @@ import br.com.sentinel.ai.ChatGateway
 import br.com.sentinel.conversation.ConversationEngine
 import br.com.sentinel.conversation.ConversationPlanner
 import br.com.sentinel.conversation.ConversationPromptBuilder
+import br.com.sentinel.game.equipment.EquipmentCatalog
+import br.com.sentinel.game.rpg.DiceRoller
 import br.com.sentinel.game.rpg.RpgEngine
 import br.com.sentinel.game.session.CaffeineGameSessionRepository
 import br.com.sentinel.game.session.CharacterCreationService
+import br.com.sentinel.game.theft.TheftEngine
 import br.com.sentinel.game.world.WorldStateEngine
 import br.com.sentinel.lore.InMemoryLoreStore
 import br.com.sentinel.lore.LoreVisibilityFilter
@@ -126,11 +129,59 @@ class ReleaseRoutesTest {
         assertContains(script, "/history")
     }
 
-    private fun createSession(): String {
+    @Test
+    fun `equipment endpoint hides npc bonuses and exposes player bonuses after theft`() {
+        val sessionId = createSession("""{"name":"Ayla","attack":0,"defense":0,"agility":10,"wisdom":0}""")
+
+        mockMvc.perform(post("/api/session/$sessionId/npc/sentinel/select"))
+            .andExpect(status().isOk)
+
+        mockMvc.perform(get("/api/session/$sessionId/npc/sentinel/equipment"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.npc[0].slot").value("HAND_WEAPON"))
+            .andExpect(jsonPath("$.npc[0].item.name").value("Giant Sword"))
+            .andExpect(jsonPath("$.npc[0].item.attackBonus").doesNotExist())
+            .andExpect(jsonPath("$.player[0].slot").value("HAND_WEAPON"))
+            .andExpect(jsonPath("$.player[0].item").doesNotExist())
+
+        repeat(10) {
+            mockMvc.perform(
+                post("/api/session/$sessionId/npc/sentinel/talk")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("""{"message":"Conte mais sobre o portao."}"""),
+            )
+                .andExpect(status().isOk)
+        }
+
+        mockMvc.perform(
+            post("/api/session/$sessionId/npc/sentinel/steal")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""{"slot":"HAND_WEAPON"}"""),
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.theftSummary.success").value(true))
+            .andExpect(jsonPath("$.theftSummary.stolenItem.name").value("Giant Sword"))
+            .andExpect(jsonPath("$.equipment.player[0].item.attackBonus").value(7))
+            .andExpect(jsonPath("$.equipment.player[0].item.defenseBonus").value(0))
+    }
+
+    @Test
+    fun `conversation script renders equipment panels and theft success card`() {
+        val script = Path("src/main/resources/static/scripts/chat.js").readText()
+
+        assertContains(script, "loadEquipmentPanel")
+        assertContains(script, "appendTheftSuccessCard")
+        assertContains(script, "rarity")
+        assertContains(script, "/steal")
+    }
+
+    private fun createSession(
+        payload: String = """{"name":"Ayla","attack":3,"defense":2,"agility":1,"wisdom":4}""",
+    ): String {
         val body = mockMvc.perform(
             post("/api/session")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("""{"name":"Ayla","attack":3,"defense":2,"agility":1,"wisdom":4}"""),
+                .content(payload),
         )
             .andExpect(status().isOk)
             .andReturn()
@@ -144,6 +195,8 @@ class ReleaseRoutesTest {
     private fun controller(): ChatController {
         val repository = CaffeineGameSessionRepository()
         val npcCatalog = NpcCatalog()
+        val equipmentCatalog = EquipmentCatalog()
+        val diceRoller = FixedDiceRoller(20)
         val gateway = object : ChatGateway {
             override fun generate(prompt: String): String = "narrative answer"
         }
@@ -155,6 +208,8 @@ class ReleaseRoutesTest {
             planner = ConversationPlanner(),
             promptBuilder = ConversationPromptBuilder(),
             rpgEngine = RpgEngine(),
+            theftEngine = TheftEngine(diceRoller, RpgEngine(diceRoller), equipmentCatalog),
+            equipmentCatalog = equipmentCatalog,
             worldStateEngine = WorldStateEngine(),
             gateway = gateway,
         )
@@ -164,6 +219,17 @@ class ReleaseRoutesTest {
             repository = repository,
             npcCatalog = npcCatalog,
             conversationEngine = conversationEngine,
+            equipmentCatalog = equipmentCatalog,
         )
+    }
+
+    private class FixedDiceRoller(private vararg val rolls: Int) : DiceRoller {
+        private var index = 0
+
+        override fun rollD20(): Int {
+            val roll = rolls.getOrElse(index) { rolls.last() }
+            index += 1
+            return roll
+        }
     }
 }

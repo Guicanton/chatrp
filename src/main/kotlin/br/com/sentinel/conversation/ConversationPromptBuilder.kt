@@ -4,6 +4,7 @@ import br.com.sentinel.game.rpg.CombatResult
 import br.com.sentinel.game.session.ConversationMemory
 import br.com.sentinel.game.session.GameSession
 import br.com.sentinel.game.session.NpcId
+import br.com.sentinel.game.theft.TheftResult
 import br.com.sentinel.lore.LoreChunk
 import br.com.sentinel.npc.NpcDefinition
 import org.springframework.stereotype.Component
@@ -60,6 +61,31 @@ class ConversationPromptBuilder {
         Focus on sensation, consequence, and character reaction.
         Do not list mechanical numbers, remaining life, damage totals, or table-like results.
         The UI will show combat numbers separately.
+        """.trimIndent()
+    }
+
+    fun buildTheftPrompt(
+        session: GameSession,
+        npc: NpcDefinition,
+        result: TheftResult,
+    ): String {
+        val player = requireNotNull(session.player) { "A player character is required for theft narration." }
+        val itemName = result.stolenItem?.name ?: "no item"
+
+        return basePrompt(session, npc) + """
+
+        ## Theft Result
+        Target slot: ${result.slot}
+        Theft success: ${result.success}
+        Stolen item: $itemName
+        Damage taken by player: ${result.damageTaken}
+        Player remaining life: ${result.playerLife}
+        Player died: ${result.playerDied}
+
+        Narrate the theft attempt for ${player.name} and ${npc.name}.
+        If successful, emphasize that the item was taken quietly and ${npc.name} did not notice.
+        If failed, narrate the immediate punishment without recalculating damage.
+        Keep it concise, atmospheric, and in Portuguese Brazilian Markdown.
         """.trimIndent()
     }
 

@@ -25,6 +25,9 @@ class CharacterCreationServiceTest {
         assertEquals(10, session.player?.attributes?.total)
         assertEquals(100, session.npcs.getValue(NpcId("sentinel")).life.value)
         assertEquals(30, session.trust.getValue(NpcId("sentinel")).value)
+        assertEquals(null, session.playerEquipment.handWeapon)
+        assertEquals("giant_sword", session.npcEquipment.getValue(NpcId("sentinel")).handWeapon?.value)
+        assertEquals(40, session.npcAttention.getValue(NpcId("sentinel")))
     }
 
     @Test

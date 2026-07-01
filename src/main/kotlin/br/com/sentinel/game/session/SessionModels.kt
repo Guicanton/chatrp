@@ -1,5 +1,7 @@
 package br.com.sentinel.game.session
 
+import br.com.sentinel.game.equipment.EquipmentLoadout
+
 @JvmInline
 value class SessionId(val value: String)
 
@@ -66,4 +68,7 @@ data class GameSession(
     val trust: Map<NpcId, TrustLevel>,
     val worldFlags: Set<WorldFlag>,
     val lifecycle: SessionLifecycle,
+    val playerEquipment: EquipmentLoadout = EquipmentLoadout(),
+    val npcEquipment: Map<NpcId, EquipmentLoadout> = emptyMap(),
+    val npcAttention: Map<NpcId, Int> = emptyMap(),
 )

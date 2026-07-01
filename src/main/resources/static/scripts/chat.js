@@ -172,6 +172,83 @@ const appendCombatSummary = (summary) => {
     messages.scrollTop = messages.scrollHeight;
 };
 
+const appendTheftSuccessCard = (summary, narration) => {
+    const messages = $("#messages");
+    if (!messages || !summary?.stolenItem) return;
+
+    const item = summary.stolenItem;
+    const wrapper = document.createElement("div");
+    wrapper.className = "message sentinel loot-message";
+    wrapper.innerHTML = `
+        <div class="loot-card rarity-${item.rarity.toLowerCase()}">
+            <span class="eyebrow">Item saqueado</span>
+            <h2>${escapeHtml(item.name)}</h2>
+            <p>${escapeHtml(item.description)}</p>
+            <strong>${escapeHtml(item.rarity)} · ${escapeHtml(item.category)}</strong>
+            <div class="loot-card-note">${renderMarkdown(narration ?? "*O NPC nao percebeu o saque.*")}</div>
+        </div>
+    `;
+
+    messages.appendChild(wrapper);
+    messages.scrollTop = messages.scrollHeight;
+};
+
+const renderEquipmentItem = (entry, owner) => {
+    const slot = entry.slot;
+    const item = entry.item;
+    if (!item) {
+        return `
+            <article class="equipment-card empty">
+                <span>${slot}</span>
+                <strong>Vazio</strong>
+                <p>Nenhum item equipado.</p>
+            </article>
+        `;
+    }
+
+    const bonuses = owner === "player"
+        ? `<p class="equipment-bonus">Ataque +${item.attackBonus ?? 0} · Defesa +${item.defenseBonus ?? 0}</p>`
+        : "";
+    const action = owner === "npc"
+        ? `<button type="button" class="steal-button" data-slot="${slot}">Saquear</button>`
+        : "";
+
+    return `
+        <article class="equipment-card rarity-${item.rarity.toLowerCase()}">
+            <span>${slot} · ${item.category}</span>
+            <strong>${escapeHtml(item.name)}</strong>
+            <p>${escapeHtml(item.description)}</p>
+            <small>${escapeHtml(item.rarity)}</small>
+            ${bonuses}
+            ${action}
+        </article>
+    `;
+};
+
+const renderEquipmentPanel = (selector, entries, owner) => {
+    const panel = $(selector);
+    if (!panel) return;
+
+    panel.innerHTML = entries.map((entry) => renderEquipmentItem(entry, owner)).join("");
+};
+
+const loadEquipmentPanel = async (npcId) => {
+    const sessionId = sessionStorage.getItem(sessionKey);
+    if (!sessionId) return;
+
+    try {
+        const response = await fetch(`/api/session/${sessionId}/npc/${npcId}/equipment`);
+        if (!response.ok) return;
+        const body = await response.json();
+
+        renderEquipmentPanel("#npc-equipment", body.npc ?? [], "npc");
+        renderEquipmentPanel("#player-equipment", body.player ?? [], "player");
+    } catch {
+        renderEquipmentPanel("#npc-equipment", [], "npc");
+        renderEquipmentPanel("#player-equipment", [], "player");
+    }
+};
+
 const loadConversationHistory = async (npcId) => {
     const sessionId = sessionStorage.getItem(sessionKey);
     const messages = $("#messages");
@@ -235,8 +312,49 @@ const sendConversationAction = async (npcId, endpoint, payload) => {
                 appendMessage("sentinel", "*A linha do tempo se desfaz. Um novo inicio aguarda.*");
             }
         }
+        await loadEquipmentPanel(npcId);
     } catch {
         appendMessage("sentinel", "*A voz se perde por um instante.*");
+    } finally {
+        setLoading(false);
+        $("#message")?.focus();
+    }
+};
+
+const sendStealAction = async (npcId, slot) => {
+    const sessionId = sessionStorage.getItem(sessionKey);
+    if (!sessionId) {
+        window.location.href = "/";
+        return;
+    }
+
+    setLoading(true);
+    try {
+        const response = await fetch(`/api/session/${sessionId}/npc/${npcId}/steal`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ slot }),
+        });
+        if (!response.ok) throw new Error("steal failed");
+        const body = await response.json();
+
+        if (body.theftSummary?.success) {
+            appendTheftSuccessCard(body.theftSummary, body.answer);
+        } else {
+            appendMessage("sentinel", body.answer ?? "*O saque falha.*");
+        }
+        if (body.equipment) {
+            renderEquipmentPanel("#npc-equipment", body.equipment.npc ?? [], "npc");
+            renderEquipmentPanel("#player-equipment", body.equipment.player ?? [], "player");
+        } else {
+            await loadEquipmentPanel(npcId);
+        }
+        if (body.sessionEnded && body.theftSummary?.playerDied) {
+            sessionStorage.removeItem(sessionKey);
+            showDeathPanel();
+        }
+    } catch {
+        appendMessage("sentinel", "*Seus dedos hesitam antes do saque.*");
     } finally {
         setLoading(false);
         $("#message")?.focus();
@@ -268,6 +386,12 @@ const setupConversation = () => {
 
     talkMode?.addEventListener("click", () => setMode("talk"));
     attackMode?.addEventListener("click", () => setMode("attack"));
+    $("#npc-equipment")?.addEventListener("click", async (event) => {
+        const button = event.target?.closest?.(".steal-button");
+        if (!button) return;
+
+        await sendStealAction(npcId, button.dataset.slot);
+    });
 
     chatForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -290,6 +414,7 @@ const setupConversation = () => {
 
     setMode(mode);
     loadConversationHistory(npcId);
+    loadEquipmentPanel(npcId);
 
     $("#restart-session")?.addEventListener("click", () => {
         sessionStorage.removeItem(sessionKey);
