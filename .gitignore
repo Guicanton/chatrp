@@ -5,6 +5,8 @@ work/gradle/
 .idea/
 .kotlin/
 .worktrees/
+.impeccable/
+data/
 
 *.log
 *.tmp

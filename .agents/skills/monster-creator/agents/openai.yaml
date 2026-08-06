@@ -1,0 +1,4 @@
+interface:
+  display_name: "Monster Creator"
+  short_description: "Cria monstros e encontros aleatórios do RPG"
+  default_prompt: "Use $monster-creator para adicionar um novo monstro com balanceamento, assets e validação."

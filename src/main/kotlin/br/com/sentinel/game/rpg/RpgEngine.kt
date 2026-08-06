@@ -82,6 +82,16 @@ class RpgEngine(private val diceRoller: DiceRoller = RandomDiceRoller()) {
             playerDied = updatedPlayer.life.value <= 0,
         )
     }
+
+    fun npcAttacks(
+        player: PlayerCharacter,
+        npcAttributes: CharacterAttributes,
+        playerAttributes: CharacterAttributes = player.attributes,
+    ): NpcAttackResult {
+        val attack = resolveAttack(npcAttributes, playerAttributes, player.life)
+        val updatedPlayer = player.copy(life = attack.remainingLife)
+        return NpcAttackResult(attack, updatedPlayer, updatedPlayer.life.value <= 0)
+    }
 }
 
 fun interface DiceRoller {

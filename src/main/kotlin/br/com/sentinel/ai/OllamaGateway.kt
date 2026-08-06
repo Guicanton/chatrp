@@ -20,7 +20,10 @@ class OllamaGateway(
         OllamaChatModel.builder()
             .baseUrl(baseUrl)
             .modelName(model)
+            .think(false)
+            .returnThinking(false)
             .temperature(temperature)
+            .numPredict(128)
             .timeout(Duration.ofSeconds(timeoutSeconds))
             .build()
     }

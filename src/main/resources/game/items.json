@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ham_food",
+    "name": "Ham Food",
+    "category": "FOOD",
+    "rarity": "COMMON",
+    "description": "Um pernil assado e robusto que recupera de 1 a 4 pontos de vida quando consumido.",
+    "icon": "/images/items/ham-food.png",
+    "healing": {
+      "minHitPoints": 1,
+      "maxHitPoints": 4
+    }
+  },
+  {
+    "id": "raw_red_ruby",
+    "name": "Rubi Vermelho Bruto",
+    "category": "MATERIAL",
+    "rarity": "COMMON",
+    "description": "Uma pequena lasca de rubi vermelho, extraída dos restos de um morto que ainda guarda o brilho da antiga vida.",
+    "goldValue": 20,
+    "icon": "/images/items/raw-red-ruby.png"
+  },
+  {
+    "id": "greater_red_ruby",
+    "name": "Rubi Vermelho Maior",
+    "category": "MATERIAL",
+    "rarity": "UNCOMMON",
+    "description": "Uma pedra de rubi vermelho de corte profundo e peso incomum, cobiçada por colecionadores e artífices.",
+    "goldValue": 50,
+    "icon": "/images/items/greater-red-ruby.png"
+  }
+]

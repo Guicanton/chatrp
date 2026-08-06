@@ -1,4 +1,4 @@
-# The Sentry Design
+# ChatRP Design
 
 ## Goal
 

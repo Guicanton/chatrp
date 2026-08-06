@@ -30,17 +30,45 @@ class LoreVisibilityFilterTest {
     }
 
     @Test
+    fun `allows lore when current npc is listed in npc ids`() {
+        assertTrue(filter.isVisible(chunk(npcIds = listOf("sentinel", "king")), session(trust = 30), npcId))
+    }
+
+    @Test
+    fun `hides lore when current npc is not listed in npc ids`() {
+        assertFalse(filter.isVisible(chunk(npcIds = listOf("king")), session(trust = 30), npcId))
+    }
+
+    @Test
+    fun `allows global lore without npc restriction`() {
+        assertTrue(filter.isVisible(chunk(npcId = null), session(trust = 30), npcId))
+    }
+
+    @Test
     fun `dead npc reveals no lore`() {
         assertFalse(filter.isVisible(chunk(minTrust = 0), session(trust = 100, status = NpcStatus.DEAD), npcId))
     }
 
-    private fun chunk(minTrust: Int) = LoreChunk(
+    private fun chunk(
+        minTrust: Int = 0,
+        npcId: String? = "sentinel",
+        npcIds: List<String> = emptyList(),
+    ) = LoreChunk(
         id = "sentinel#1",
         title = "Sentinel",
         sourcePath = Path("sentinel.md"),
         content = "gate oath",
         ordinal = 1,
-        metadata = LoreMetadata("lore", "sentinel-oath", "Sentinel", "sentinel", "public", minTrust, listOf("gate")),
+        metadata = LoreMetadata(
+            "lore",
+            "sentinel-oath",
+            "Sentinel",
+            npcId,
+            "public",
+            minTrust,
+            listOf("gate"),
+            npcIds,
+        ),
     )
 
     private fun session(trust: Int, status: NpcStatus = NpcStatus.ALIVE) = GameSession(

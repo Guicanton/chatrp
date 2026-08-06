@@ -1,4 +1,4 @@
-# The Sentry
+# ChatRP
 
 Aplicacao Kotlin/Spring Boot para jogar uma conversa RPG com NPC controlado por IA.
 
@@ -43,6 +43,17 @@ As principais configuracoes ficam em `src/main/resources/application.yml`:
 - `sentinel.ollama.base-url`
 - `sentinel.ollama.model`
 - `sentinel.lore.max-chunks`
+
+## Ranking local de aventureiros
+
+As jornadas encerradas são gravadas em `data/best-adventurers.json` e
+`data/recent-adventurers.json`. A atualização dos dois arquivos é serializada
+por um lock em memória e cada arquivo é substituído atomicamente sempre que o
+sistema de arquivos oferece suporte.
+
+Essa solução foi desenhada para **uma única instância** da aplicação. Para
+execução com múltiplas instâncias, o repositório deve ser substituído por banco
+de dados, Redis ou storage compartilhado com coordenação distribuída.
 
 ## Testes
 

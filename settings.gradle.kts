@@ -12,4 +12,4 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "the-sentry"
+rootProject.name = "chatrp"

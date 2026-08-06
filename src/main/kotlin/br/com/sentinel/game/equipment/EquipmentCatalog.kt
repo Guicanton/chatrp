@@ -17,6 +17,9 @@ class EquipmentCatalog(
             require(definition.category.compatibleSlot() == definition.slot) {
                 "Equipment ${definition.id.value} category ${definition.category} is not compatible with slot ${definition.slot}."
             }
+            require(definition.goldValue in 1..10_000) {
+                "Equipment ${definition.id.value} gold value must be between 1 and 10000."
+            }
         }
     }
 
@@ -33,6 +36,7 @@ class EquipmentCatalog(
         return base.copy(
             attack = base.attack + items.sumOf { it.attackBonus },
             defense = base.defense + items.sumOf { it.defenseBonus },
+            agility = base.agility + items.sumOf { it.agilityBonus },
         )
     }
 
@@ -61,7 +65,10 @@ private data class EquipmentResource(
     val rarity: EquipmentRarity,
     val attackBonus: Int,
     val defenseBonus: Int,
+    val agilityBonus: Int = 0,
     val description: String,
+    val goldValue: Int,
+    val icon: String? = null,
     val loreRef: String? = null,
 ) {
     fun toDomain(): EquipmentDefinition =
@@ -73,7 +80,10 @@ private data class EquipmentResource(
             rarity = rarity,
             attackBonus = attackBonus,
             defenseBonus = defenseBonus,
+            agilityBonus = agilityBonus,
             description = description,
+            goldValue = goldValue,
+            icon = icon,
             loreRef = loreRef,
         )
 }
@@ -81,12 +91,18 @@ private data class EquipmentResource(
 private fun EquipmentCategory.compatibleSlot(): EquipmentSlot =
     when (this) {
         EquipmentCategory.SWORD,
+        EquipmentCategory.DAGGER,
         EquipmentCategory.AXE,
         EquipmentCategory.CLUB,
         EquipmentCategory.SPEAR,
+        EquipmentCategory.SCYTHE,
         EquipmentCategory.WAND,
+        EquipmentCategory.STAFF,
+        EquipmentCategory.LUTE,
+        EquipmentCategory.CROSSBOW,
         -> EquipmentSlot.HAND_WEAPON
         EquipmentCategory.SHIELD -> EquipmentSlot.SHIELD
         EquipmentCategory.ARMOR -> EquipmentSlot.ARMOR
+        EquipmentCategory.LEGS -> EquipmentSlot.LEGS
         EquipmentCategory.HELMET -> EquipmentSlot.HELMET
     }

@@ -10,6 +10,9 @@ data class LoreMetadata(
     val visibility: String,
     val minTrust: Int,
     val tags: List<String>,
+    val npcIds: List<String> = emptyList(),
+    val region: String? = null,
+    val avatar: String? = null,
 )
 
 data class ParsedLoreDocument(
@@ -29,6 +32,8 @@ data class LoreDocument(
         visibility = "public",
         minTrust = 0,
         tags = emptyList(),
+        region = null,
+        avatar = null,
     ),
 )
 
@@ -46,6 +51,8 @@ data class LoreChunk(
         visibility = "public",
         minTrust = 0,
         tags = emptyList(),
+        region = null,
+        avatar = null,
     ),
 )
 

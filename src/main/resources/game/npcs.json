@@ -3,7 +3,12 @@
     "id": "sentinel",
     "name": "The Sentinel",
     "portrait": "/images/npcs/sentinel.png",
-    "location": "gate",
+    "avatar": "/images/npcs/sentinel-avatar.png",
+    "location": "The gate",
+    "summary": "Uma vigia antiga entre mundos, imovel por dever e pesada pelo silencio do portao.",
+    "region": "THE_GATE",
+    "life": 100,
+    "experienceReward": 800,
     "initialTrust": 30,
     "attention": 40,
     "attributes": {
@@ -16,7 +21,257 @@
       "handWeapon": "giant_sword",
       "shield": "blessed_shield",
       "armor": "golden_armor",
-      "helmet": "royal_helmet"
+      "helmet": "royal_helmet",
+      "legs": "golden_legs"
+    },
+    "mapPosition": {
+      "left": 52,
+      "top": 88
+    }
+  },
+  {
+    "id": "ivann",
+    "name": "Ivann, o Bardo",
+    "portrait": "/images/npcs/ivann-avatar.png",
+    "avatar": "/images/npcs/ivann-avatar.png",
+    "location": "Mortem Selium",
+    "summary": "Um bardo de sorriso facil e alma ferida, carregando musica onde a arena so espera sangue.",
+    "region": "MORTEM_SELIUM",
+    "life": 60,
+    "experienceReward": 400,
+    "initialTrust": 45,
+    "attention": 22,
+    "attributes": {
+      "attack": 2,
+      "defense": 1,
+      "agility": 4,
+      "wisdom": 3
+    },
+    "equipment": {
+      "handWeapon": "violence_lute",
+      "shield": "scratched_leather_shield",
+      "armor": "green_black_garb",
+      "helmet": "green_feather_hat"
+    },
+    "mapPosition": {
+      "left": 60,
+      "top": 190
+    }
+  },
+  {
+    "id": "kampola",
+    "name": "Rei Kampola",
+    "portrait": "/images/npcs/kampola-avatar.png",
+    "avatar": "/images/npcs/kampola-avatar.png",
+    "location": "Capital Omnis",
+    "summary": "Um rei cercado por ouro e distancia, tentando mudar Mondeos sem aprender a se aproximar do povo.",
+    "region": "CAPITAL_OMNIS",
+    "life": 120,
+    "experienceReward": 1500,
+    "initialTrust": 18,
+    "attention": 46,
+    "attributes": {
+      "attack": 6,
+      "defense": 4,
+      "agility": 2,
+      "wisdom": 8
+    },
+    "equipment": {
+      "handWeapon": "warlord_sword",
+      "shield": "royal_shield",
+      "armor": "noble_armor",
+      "helmet": "imperial_helmet",
+      "legs": "crown_legs"
+    },
+    "mapPosition": {
+      "left": 54,
+      "top": 48
+    }
+  },
+  {
+    "id": "felicio",
+    "name": "Jester Felicio",
+    "portrait": "/images/npcs/felicio-avatar.png",
+    "avatar": "/images/npcs/felicio-avatar.png",
+    "location": "Cemyther",
+    "summary": "Um anfitriao morto-vivo de riso quebrado, ainda preso a piada que lhe tomou a corte e a vida.",
+    "region": "CEMYTHER",
+    "life": 50,
+    "experienceReward": 200,
+    "initialTrust": 38,
+    "attention": 29,
+    "attributes": {
+      "attack": 2,
+      "defense": 2,
+      "agility": 3,
+      "wisdom": 5
+    },
+    "equipment": {
+      "handWeapon": "bone_axe",
+      "shield": "undead_shield",
+      "legs": "jester_legs",
+      "helmet": "jester_helmet"
+    },
+    "mapPosition": {
+      "left": 58,
+      "top": 56
+    }
+  },
+  {
+    "id": "orc_shakam",
+    "name": "Orc Shakam",
+    "portrait": "/images/npcs/orc-shakam-avatar.png",
+    "avatar": "/images/npcs/orc-shakam-avatar.png",
+    "location": "The gate",
+    "summary": "Um guerreiro orc marcado por batalhas, que responde a qualquer presenca com dentes, clava e um grito de guerra.",
+    "region": "THE_GATE",
+    "kind": "MONSTER",
+    "life": 40,
+    "experienceReward": 300,
+    "initialTrust": 0,
+    "attention": 50,
+    "attributes": {
+      "attack": 1,
+      "defense": 1,
+      "agility": 1,
+      "wisdom": 0
+    },
+    "equipment": {
+      "handWeapon": "orc_bone_club",
+      "shield": "orc_broken_shield",
+      "armor": "orc_bone_leather_armor",
+      "legs": "lizard_leather_legs"
+    },
+    "mapPosition": {
+      "left": 75,
+      "top": 148
+    }
+  },
+  {
+    "id": "perigous",
+    "name": "Perigous",
+    "portrait": "/images/npcs/perigous-avatar.png",
+    "avatar": "/images/npcs/perigous-avatar.png",
+    "location": "Capital Omnis",
+    "summary": "Um mercador viajante de olhar preciso, conhecido por pesar metal, risco e intencao antes de nomear um preco.",
+    "region": "CAPITAL_OMNIS",
+    "kind": "MERCHANT",
+    "life": 70,
+    "experienceReward": 500,
+    "initialTrust": 35,
+    "attention": 28,
+    "attributes": {
+      "attack": 3,
+      "defense": 2,
+      "agility": 2,
+      "wisdom": 6
+    },
+    "equipment": {
+      "handWeapon": "gilded_merchant_dagger",
+      "shield": "coinbound_buckler",
+      "armor": "azure_brocade_coat",
+      "legs": "ledgerkeeper_legs"
+    },
+    "inventory": [
+      "fire_sword",
+      "brute_axe",
+      "magician_club",
+      "holy_spear",
+      "double_knife",
+      "wand_of_decay",
+      "dragon_armor",
+      "simbyan_legs"
+    ],
+    "mapPosition": {
+      "left": 70,
+      "top": 118
+    }
+  },
+  {
+    "id": "athoz",
+    "name": "Athoz, Senhor dos Lobos",
+    "portrait": "/images/npcs/athoz-avatar.png",
+    "avatar": "/images/npcs/athoz-avatar.png",
+    "location": "Triplex Pharum",
+    "summary": "Um guardiao ferido que prefere a lealdade silenciosa de sua alcateia a qualquer promessa feita por humanos.",
+    "region": "TRIPLE_LIGHTHOUSE",
+    "life": 130,
+    "experienceReward": 1050,
+    "initialTrust": 12,
+    "attention": 42,
+    "attributes": {
+      "attack": 4,
+      "defense": 4,
+      "agility": 3,
+      "wisdom": 4
+    },
+    "equipment": {
+      "handWeapon": "bright_sword",
+      "shield": "wolf_sigil_shield",
+      "armor": "wolf_pelt_mantle",
+      "helmet": "wolf_vigil_eyepatch"
+    },
+    "mapPosition": {
+      "left": 68,
+      "top": 126
+    }
+  },
+  {
+    "id": "shawbler",
+    "name": "Shawbler, Senhor da Floresta",
+    "portrait": "/images/npcs/shawbler-avatar.png",
+    "avatar": "/images/npcs/shawbler-avatar.png",
+    "location": "Floresta Nevoeira",
+    "summary": "Um sabio de raizes profundas, que guarda silencios capazes de mudar o destino do reino.",
+    "region": "MISTY_FOREST",
+    "life": 70,
+    "experienceReward": 650,
+    "initialTrust": 16,
+    "attention": 36,
+    "attributes": {
+      "attack": 4,
+      "defense": 2,
+      "agility": 3,
+      "wisdom": 9
+    },
+    "equipment": {
+      "handWeapon": "emerald_heart_staff",
+      "armor": "verdant_druid_mantle",
+      "legs": "elder_mage_skirts",
+      "helmet": "silver_grove_circlet"
+    },
+    "mapPosition": {
+      "left": 50,
+      "top": 48
+    }
+  },
+  {
+    "id": "kawe",
+    "name": "Kawe, o Propagador",
+    "portrait": "/images/npcs/kawe-avatar.png",
+    "avatar": "/images/npcs/kawe-avatar.png",
+    "location": "Darax Village",
+    "summary": "Um mestre das palavras que transforma a coragem dos esquecidos em resistencia contra o peso do reino.",
+    "region": "DARAX_VILLAGE",
+    "life": 80,
+    "experienceReward": 750,
+    "initialTrust": 20,
+    "attention": 35,
+    "attributes": {
+      "attack": 5,
+      "defense": 2,
+      "agility": 3,
+      "wisdom": 7
+    },
+    "equipment": {
+      "handWeapon": "crimson_knot_scythe",
+      "armor": "red_vanguard_mantle",
+      "legs": "dune_pilgrim_skirts",
+      "helmet": "sunseal_turban"
+    },
+    "mapPosition": {
+      "left": 46,
+      "top": 96
     }
   }
 ]

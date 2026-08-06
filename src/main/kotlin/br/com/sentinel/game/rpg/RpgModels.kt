@@ -19,3 +19,9 @@ data class CombatResult(
     val npcDied: Boolean,
     val playerDied: Boolean,
 )
+
+data class NpcAttackResult(
+    val attack: AttackResult,
+    val updatedPlayer: PlayerCharacter,
+    val playerDied: Boolean,
+)

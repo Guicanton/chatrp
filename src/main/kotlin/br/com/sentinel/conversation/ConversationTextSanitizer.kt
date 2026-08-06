@@ -24,7 +24,8 @@ internal object ConversationTextSanitizer {
             content
                 .lines()
                 .mapNotNull { cleanNpcAnswerLine(it, npcName, playerName) }
-                .joinToString("\n"),
+                .joinToString("\n")
+                .removeMetaFictionLeak(npcName, playerName),
         )
             .filterNot { normalize(it) in previousParagraphs }
             .joinToString("\n\n")
@@ -43,6 +44,7 @@ internal object ConversationTextSanitizer {
             .trim()
 
     private fun cleanNpcAnswerLine(line: String, npcName: String, playerName: String): String? {
+        val withoutBlockquoteMarker = line.replaceFirst(Regex("^\\s*>\\s?"), "")
         if (line.trim().matches(Regex("Player died\\s*:\\s*(true|false)", RegexOption.IGNORE_CASE))) {
             return null
         }
@@ -50,11 +52,11 @@ internal object ConversationTextSanitizer {
             return null
         }
 
-        if (firstPlayerLabel(line.trimStart(), playerName) == 0) {
+        if (firstPlayerLabel(withoutBlockquoteMarker.trimStart(), playerName) == 0) {
             return null
         }
 
-        val withoutNpcLabel = removeSpeakerLabel(line, npcName)
+        val withoutNpcLabel = removeSpeakerLabel(withoutBlockquoteMarker, npcName)
         val withoutMemoryLabel = withoutNpcLabel.replace(
             Regex("^${Regex.escape(npcName)}\\s+lembrou\\s*:\\s*", RegexOption.IGNORE_CASE),
             "",
@@ -64,6 +66,35 @@ internal object ConversationTextSanitizer {
 
         return beforePlayerSpeech.ifBlank { null }
     }
+
+    private fun String.removeMetaFictionLeak(npcName: String, playerName: String): String =
+        replace(
+            Regex("\\bum personagem\\s+(?:livre\\s+)?dentro\\s+deste\\s+jogo\\s+de\\s+fantasia\\s+narrativa\\b", RegexOption.IGNORE_CASE),
+            npcName,
+        )
+            .replace(
+                Regex("\\buma personagem\\s+(?:livre\\s+)?dentro\\s+deste\\s+jogo\\s+de\\s+fantasia\\s+narrativa\\b", RegexOption.IGNORE_CASE),
+                npcName,
+            )
+            .replace(Regex("\\bdentro\\s+deste\\s+jogo\\b", RegexOption.IGNORE_CASE), "neste mundo")
+            .replace(Regex("\\bjogo\\s+de\\s+fantasia\\s+narrativa\\b", RegexOption.IGNORE_CASE), "mundo")
+            .replace(Regex("\\bfantasia\\s+narrativa\\b", RegexOption.IGNORE_CASE), "mundo")
+            .replace(Regex("\\bRPG\\b", RegexOption.IGNORE_CASE), "mundo")
+            .replace(Regex("\\bNPCs?\\b", RegexOption.IGNORE_CASE), "habitantes")
+            .replace(Regex("\\bpersonagens?\\b", RegexOption.IGNORE_CASE), "habitantes")
+            .replace(Regex("\\bjogador(?:a|es|as)?\\b", RegexOption.IGNORE_CASE), playerName)
+            .replace(Regex("\\bplayers?\\b", RegexOption.IGNORE_CASE), "viajantes")
+            .replace(Regex("\\busers?\\b", RegexOption.IGNORE_CASE), "viajantes")
+            .replace(Regex("\\busuarios?\\b", RegexOption.IGNORE_CASE), "viajantes")
+            .replace(
+                Regex("\\bcomo\\s+se\\s+fossem\\s+atores\\s+nos\\s+palcos\\s+mortais\\b", RegexOption.IGNORE_CASE),
+                "como almas atravessando os patios mortais",
+            )
+            .replace(Regex("\\batores\\s+nos\\s+palcos\\s+mortais\\b", RegexOption.IGNORE_CASE), "almas nos patios mortais")
+            .replace(Regex("\\batores\\b", RegexOption.IGNORE_CASE), "visitantes")
+            .replace(Regex("\\bator\\b", RegexOption.IGNORE_CASE), "visitante")
+            .replace(Regex("\\batrizes\\b", RegexOption.IGNORE_CASE), "visitantes")
+            .replace(Regex("\\batriz\\b", RegexOption.IGNORE_CASE), "visitante")
 
     private fun isMechanicalTheftLine(line: String): Boolean {
         val trimmed = line.trim()

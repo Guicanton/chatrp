@@ -2,6 +2,10 @@ server:
   port: 8080
 
 sentinel:
+  rankings:
+    # Arquivos JSON locais pressupõem uma única instância da aplicação.
+    # Use banco, Redis ou storage compartilhado antes de escalar horizontalmente.
+    directory: data
   lore:
     directory: lore
     max-chunks: 5
@@ -9,7 +13,7 @@ sentinel:
     overlap: 140
   ollama:
     base-url: http://localhost:11434
-    model: qwen2.5:3b
+    model: qwen3.5:4b
     temperature: 0.7
     timeout-seconds: 90
 

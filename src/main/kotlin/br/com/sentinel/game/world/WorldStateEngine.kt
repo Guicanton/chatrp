@@ -4,7 +4,6 @@ import br.com.sentinel.game.session.ConversationMemory
 import br.com.sentinel.game.session.GameSession
 import br.com.sentinel.game.session.MemoryMessage
 import br.com.sentinel.game.session.NpcId
-import br.com.sentinel.game.session.NpcStatus
 import br.com.sentinel.game.session.SessionLifecycle
 import br.com.sentinel.game.session.TrustLevel
 import org.springframework.stereotype.Component
@@ -13,11 +12,16 @@ import org.springframework.stereotype.Component
 class WorldStateEngine {
     fun selectNpc(session: GameSession, npcId: NpcId): GameSession {
         require(session.player != null) { "A player character is required before selecting an NPC." }
+        require(session.activeMonsterEncounter == null) {
+            "A wild encounter must end before selecting an NPC."
+        }
 
-        val npc = session.npcs[npcId] ?: error("Unknown NPC: ${npcId.value}.")
-        check(npc.status == NpcStatus.ALIVE) { "Dead NPCs cannot be selected for conversation." }
+        session.npcs[npcId] ?: error("Unknown NPC: ${npcId.value}.")
 
-        return session.copy(lifecycle = SessionLifecycle.CONVERSATION)
+        return session.copy(
+            lifecycle = SessionLifecycle.CONVERSATION,
+            pendingTradeOffer = null,
+        )
     }
 
     fun appendMemory(session: GameSession, npcId: NpcId, message: MemoryMessage): GameSession {

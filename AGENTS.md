@@ -517,16 +517,12 @@ Both players and NPCs share the same attribute model.
 Player:
 
 ```
-20
+60
 ```
 
-NPC:
+NPC life is configured per NPC in `src/main/resources/game/npcs.json`.
 
-```
-100
-```
-
-The intentionally low player life makes combat dangerous and reinforces that conversation is usually the best choice.
+The fixed player life pool keeps combat consequential while preserving conversation as the preferred solution.
 
 ---
 
@@ -696,6 +692,43 @@ A dead NPC:
 - cannot participate in future conversations
 
 NPC death is permanent for the current session.
+
+## Defeated NPC Equipment and Breakage
+
+When any NPC, including an `NPC_MONSTER`, is defeated, every item currently equipped by that NPC receives its own independent breakage roll.
+
+The permanent loot rules are:
+
+* Each equipped item has exactly a **50% chance to break**.
+* Roll once per occupied equipment slot. Never use one shared roll for the entire loadout.
+* Combined probabilities across multiple items are only mathematical outcomes; they never replace or modify the individual 50% rule.
+* A broken item must leave the NPC's active equipment, grant no attributes and never be transferable to the player.
+* Preserve the identity of broken items separately from the active loadout so the UI can explain what was destroyed.
+* Every broken item must use the shared sprite `/images/equipment/broken-item-scrap.png`.
+* Broken item cards must be visibly marked as `Quebrado`, remain non-interactive and clearly communicate that they cannot be looted.
+* Empty, intact and broken are distinct states. Never display a broken item as merely `Vazio`.
+* The backend is authoritative and must reject any attempt to claim broken equipment, even if the client-side restriction is bypassed.
+
+Tests for this rule must use a deterministic breakage roller and cover independent per-item outcomes, mixed intact/broken loadouts, death integration, response/UI state and backend rejection of broken-item claims.
+
+## Player Equipment Inventory
+
+The player inventory stores usable equipment that is not currently equipped.
+
+The permanent inventory rules are:
+
+* The player may equip only one item per equipment slot, but may keep multiple unequipped items of any category in the inventory.
+* Obtaining an item for an occupied slot must still ask the player to confirm the replacement.
+* After confirmation, the incoming item becomes equipped and the displaced item moves to the inventory. Usable equipment must never be silently discarded.
+* Cancelling the confirmation leaves both the current player equipment and the source item unchanged.
+* Equipping an inventory item is an atomic swap: the selected item leaves the inventory, becomes equipped in its declared slot and the previously equipped item returns to the inventory.
+* Equipping an inventory item into an empty slot removes it from the inventory without creating another item.
+* Broken equipment never enters the player inventory.
+* The backend must verify that the selected item is actually present in the player's inventory. Client-provided item data is never authoritative.
+* Inventory responses must expose the same item identity, icon, rarity, description and attribute bonuses used by equipment inspection.
+* The interface must provide a clear empty state, item count, keyboard-accessible selection, inline item details and explicit swap feedback.
+
+Tests must cover displaced-item storage for loot and theft, empty-slot equips, occupied-slot swaps, item conservation and rejection of items that are not in the inventory.
 
 ---
 
@@ -957,6 +990,16 @@ Icons as markdown should be good, like rolling sword, fire ball, shields, axes, 
 
 ---
 
+## Image-to-Panel Transitions
+
+When an atmospheric image meets a content panel in a modal, recap or featured card, prefer a progressive fade through an overlay or mask instead of a hard seam.
+
+If an ornamental frame crosses this boundary, let it reveal itself gradually with the transition. On stacked mobile layouts, adapt the blend to run vertically.
+
+Use this treatment only when it supports atmosphere and hierarchy; text, controls and dense information must remain crisp and easy to read.
+
+---
+
 ## Overall Feeling
 
 The interface should make the player feel like they are reading an ancient journal through a modern application.
@@ -1109,3 +1152,53 @@ Short moments of atmosphere often create more immersion than long descriptions.
 Avoid excessive formatting.
 
 Every sound effect, narration or visual emphasis should serve the scene and strengthen immersion, never distract from it.
+
+---
+
+## Map Soundtrack Process
+
+Maps and submaps may have background MP3 soundtracks.
+
+When adding or changing a soundtrack:
+
+* Store the final MP3 under `src/main/resources/static/audio/soundtracks/`.
+* Use lowercase `kebab-case` filenames, for example `triplex-pharum.mp3`.
+* Register the public path in `src/main/kotlin/br/com/sentinel/world/WorldSoundtracks.kt`.
+* Bind the soundtrack to the map/submap in `src/main/kotlin/br/com/sentinel/world/RegionModels.kt`.
+* Main map music belongs to `WorldSoundtracks.MAIN_MAP`.
+* Submap music belongs to the corresponding `WorldRegion`.
+* NPC conversations inherit the soundtrack from their region; do not add NPC-specific music unless explicitly requested.
+* Keep all soundtrack paths web-facing and rooted at `/audio/soundtracks/...`.
+* Update route tests in `ReleaseRoutesTest` to assert the expected `data-soundtrack-src` and `soundtrack-toggle`.
+
+After adding or changing soundtrack files or bindings, run `.\gradlew.bat test`.
+
+---
+
+## NPC Creation Process
+
+When creating or changing NPCs, use `.agents/skills/npc-creator/SKILL.md` as the detailed reusable checklist.
+
+Keep permanent project rules here in `AGENTS.md`, but keep the operational NPC creation workflow in that skill.
+
+Default NPC structure:
+
+* NPC metadata, life, stats, region, avatar and equipment bindings belong in `src/main/resources/game/npcs.json`.
+* Equipment definitions belong in `src/main/resources/game/equipment.json`.
+* NPC lore belongs in `lore/npcs/<npc-id>/`.
+* NPC avatars belong in `src/main/resources/static/images/npcs/`.
+* Equipment icons belong in `src/main/resources/static/images/equipment/`.
+
+Do not move business rules into lore files or prompts. Backend services remain the source of truth for game state, combat, trust, rewards and validation.
+
+After adding or changing NPCs, run `.\gradlew.bat test`.
+
+---
+
+## Monster Creation Process
+
+When creating or changing random encounter monsters, use `.agents/skills/monster-creator/SKILL.md`.
+
+Keep monsters in `src/main/resources/game/monsters.json`, combat rules in the backend encounter service, and both avatar and combat artwork under `src/main/resources/static/images/monsters/`. Random monsters are not conversational NPCs and must not use the LLM.
+
+After adding or changing monsters, run the bundled monster validator and `.\gradlew.bat test`.

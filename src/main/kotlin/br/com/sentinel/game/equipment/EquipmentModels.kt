@@ -8,16 +8,23 @@ enum class EquipmentSlot {
     SHIELD,
     ARMOR,
     HELMET,
+    LEGS,
 }
 
 enum class EquipmentCategory {
     SWORD,
+    DAGGER,
     AXE,
     CLUB,
     SPEAR,
+    SCYTHE,
     WAND,
+    STAFF,
+    LUTE,
+    CROSSBOW,
     SHIELD,
     ARMOR,
+    LEGS,
     HELMET,
 }
 
@@ -37,7 +44,10 @@ data class EquipmentDefinition(
     val rarity: EquipmentRarity,
     val attackBonus: Int,
     val defenseBonus: Int,
+    val agilityBonus: Int = 0,
     val description: String,
+    val goldValue: Int = 1,
+    val icon: String? = null,
     val loreRef: String? = null,
 )
 
@@ -45,6 +55,7 @@ data class EquipmentLoadout(
     val handWeapon: EquipmentId? = null,
     val shield: EquipmentId? = null,
     val armor: EquipmentId? = null,
+    val legs: EquipmentId? = null,
     val helmet: EquipmentId? = null,
 ) {
     fun entries(): List<Pair<EquipmentSlot, EquipmentId>> =
@@ -52,6 +63,7 @@ data class EquipmentLoadout(
             handWeapon?.let { EquipmentSlot.HAND_WEAPON to it },
             shield?.let { EquipmentSlot.SHIELD to it },
             armor?.let { EquipmentSlot.ARMOR to it },
+            legs?.let { EquipmentSlot.LEGS to it },
             helmet?.let { EquipmentSlot.HELMET to it },
         )
 
@@ -60,6 +72,7 @@ data class EquipmentLoadout(
             EquipmentSlot.HAND_WEAPON -> handWeapon
             EquipmentSlot.SHIELD -> shield
             EquipmentSlot.ARMOR -> armor
+            EquipmentSlot.LEGS -> legs
             EquipmentSlot.HELMET -> helmet
         }
 
@@ -68,6 +81,7 @@ data class EquipmentLoadout(
             EquipmentSlot.HAND_WEAPON -> copy(handWeapon = id)
             EquipmentSlot.SHIELD -> copy(shield = id)
             EquipmentSlot.ARMOR -> copy(armor = id)
+            EquipmentSlot.LEGS -> copy(legs = id)
             EquipmentSlot.HELMET -> copy(helmet = id)
         }
 }

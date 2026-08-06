@@ -11,39 +11,47 @@ class FrontMatterParser {
         val metadataText = normalized.substring(4, end).trim()
         val body = normalized.substring(end + 4).trim()
         val values = mutableMapOf<String, String>()
-        val tags = mutableListOf<String>()
-        var readingTags = false
+        val lists = mutableMapOf<String, MutableList<String>>()
+        var readingList: String? = null
 
         for (line in metadataText.lines()) {
             val trimmed = line.trim()
             if (trimmed.isBlank()) continue
 
-            if (trimmed == "tags:") {
-                readingTags = true
+            if (trimmed.endsWith(":")) {
+                readingList = trimmed.removeSuffix(":")
+                lists.getOrPut(readingList) { mutableListOf() }
                 continue
             }
 
-            if (readingTags && trimmed.startsWith("- ")) {
-                tags += trimmed.removePrefix("- ").trim()
+            if (readingList != null && trimmed.startsWith("- ")) {
+                lists.getValue(readingList) += trimmed.removePrefix("- ").trim()
                 continue
             }
 
-            readingTags = false
+            readingList = null
             val parts = trimmed.split(":", limit = 2)
             if (parts.size == 2) {
                 values[parts[0].trim()] = parts[1].trim()
             }
         }
 
+        val npcId = values["npcId"]?.ifBlank { null }
+        val npcIds = lists["npcIds"].orEmpty()
+        require(npcId == null || npcIds.isEmpty()) { "Lore document cannot define both npcId and npcIds." }
+
         return ParsedLoreDocument(
             metadata = LoreMetadata(
                 type = values.getValue("type"),
                 id = values.getValue("id"),
                 title = values.getValue("title"),
-                npcId = values["npcId"]?.ifBlank { null },
+                npcId = npcId,
+                region = values["region"]?.ifBlank { null },
+                avatar = values["avatar"]?.ifBlank { null },
                 visibility = values["visibility"] ?: "public",
                 minTrust = values["minTrust"]?.toInt() ?: 0,
-                tags = tags,
+                tags = lists["tags"].orEmpty(),
+                npcIds = npcIds,
             ),
             body = body,
         )

@@ -1,0 +1,21 @@
+{
+  "id": "<monster-id>",
+  "name": "<Display Name>",
+  "description": "<One atmospheric sentence>",
+  "life": 18,
+  "experienceReward": 10,
+  "attributes": {
+    "attack": 2,
+    "defense": 1,
+    "agility": 3,
+    "wisdom": 0
+  },
+  "avatar": "/images/monsters/<monster-id>-avatar.webp",
+  "combatImage": "/images/monsters/<monster-id>-combat.webp",
+  "regions": [
+    "TRIPLE_LIGHTHOUSE"
+  ],
+  "movementSpawnChance": 0.1,
+  "idleSpawnChance": 0.035,
+  "fleeChance": 0.35
+}

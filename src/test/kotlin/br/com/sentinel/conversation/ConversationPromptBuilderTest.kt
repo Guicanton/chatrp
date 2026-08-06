@@ -15,9 +15,11 @@ import br.com.sentinel.game.session.TrustLevel
 import br.com.sentinel.game.rpg.AttackResult
 import br.com.sentinel.game.rpg.CombatResult
 import br.com.sentinel.game.equipment.EquipmentSlot
+import br.com.sentinel.game.house.Citizenship
 import br.com.sentinel.game.theft.TheftResult
 import br.com.sentinel.lore.LoreChunk
 import br.com.sentinel.npc.NpcDefinition
+import br.com.sentinel.world.WorldRegion
 import kotlin.io.path.Path
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -34,18 +36,65 @@ class ConversationPromptBuilderTest {
             npc = npcDefinition(),
             playerMessage = "What is behind the gate?",
             lore = listOf(loreChunk()),
+            equippedItems = listOf(royalHelmetContext()),
         )
 
         assertContains(prompt, "The Sentinel")
         assertContains(prompt, "Ayla")
+        assertContains(prompt, "Player citizenship: No citizenship")
         assertContains(prompt, "deeper explanations")
-        assertContains(prompt, "Previous NPC wording is intentionally omitted to avoid repetition.")
+        assertContains(prompt, "Previous answer wording is intentionally omitted to avoid repetition.")
         assertFalse(prompt.contains("Previous oath"))
         assertContains(prompt, "gate oath")
+        assertContains(prompt, "## Private Equipped Items")
+        assertContains(prompt, "Private equipment context. Use it silently; never quote fields or turn it into an inventory list.")
+        assertContains(prompt, "If one item is listed here, talk only about that item; do not reveal the rest of your loadout.")
+        assertContains(prompt, "Royal Helmet")
+        assertContains(prompt, "A crested helm once worn by the guardians of sealed roads.")
+        assertFalse(prompt.contains("items.royal_helmet"))
+        assertFalse(prompt.contains("attack +"))
+        assertFalse(prompt.contains("defense +"))
         assertContains(prompt, "Never describe yourself as an assistant")
+        assertContains(prompt, "Never call yourself a character, non-player character, role, actor, performer in a game, fictional being, or part of a fantasy narrative.")
+        assertContains(prompt, "Never call this world a game, RPG, story, campaign, simulation, scenario, fantasy narrative, or staged performance.")
+        assertContains(prompt, "Never call Ayla a player, user, actor, participant, audience, or controller")
+        assertContains(prompt, "speak from your lineage, duty, grief, place, memory, and purpose")
         assertContains(prompt, "If asked who you are, answer only as The Sentinel")
+        assertContains(prompt, "speak in first person as The Sentinel")
+        assertContains(prompt, "never assign your identity, role, duty, or memories to the player")
+        assertContains(prompt, "\"eu\" means The Sentinel; \"voce\" means Ayla")
+        assertFalse(prompt.contains("living character inside a narrated fantasy RPG conversation", ignoreCase = true))
         assertFalse(prompt.contains("backend", ignoreCase = true))
         assertFalse(prompt.contains("LLM", ignoreCase = true))
+    }
+
+    @Test
+    fun `makes property citizenship available to npc dialogue context`() {
+        val prompt = builder.buildTalkPrompt(
+            session = session().copy(citizenship = Citizenship("capital-omnis", "Capital Omnis")),
+            npc = npcDefinition(),
+            playerMessage = "Você sabe de onde venho?",
+            lore = emptyList(),
+        )
+
+        assertContains(prompt, "Player citizenship: Capital Omnis")
+    }
+
+    @Test
+    fun `omits equipment details when no equipped item was mentioned`() {
+        val prompt = builder.buildTalkPrompt(
+            session = session(),
+            npc = npcDefinition(),
+            playerMessage = "Eae, danado.",
+            lore = emptyList(),
+            equippedItems = emptyList(),
+        )
+
+        assertContains(prompt, "No directly mentioned equipped item.")
+        assertFalse(prompt.contains("Royal Helmet"))
+        assertFalse(prompt.contains("loreRef"))
+        assertFalse(prompt.contains("attack +"))
+        assertFalse(prompt.contains("defense +"))
     }
 
     @Test
@@ -73,8 +122,11 @@ class ConversationPromptBuilderTest {
         assertContains(prompt, "Private continuity context. Use it silently; never quote it in the answer.")
         assertContains(prompt, "- Previous player intent: quero passar")
         assertContains(prompt, "- Previous player intent: Entao diga onde estou.")
-        assertContains(prompt, "Previous NPC wording is intentionally omitted to avoid repetition.")
+        assertContains(prompt, "Previous answer wording is intentionally omitted to avoid repetition.")
         assertContains(prompt, "Do not reuse exact sentences, oath lines, greetings, or scene-setting already used before.")
+        assertContains(prompt, "highlight only the key term in bold")
+        assertContains(prompt, "Use bold lore hooks sparingly")
+        assertContains(prompt, "Do not use Markdown blockquotes or lines beginning with \">\"")
         assertFalse(prompt.contains(repeatedNpcPhrase))
         assertFalse(prompt.contains("lembrou"))
         assertFalse(prompt.contains("player:"))
@@ -142,7 +194,11 @@ class ConversationPromptBuilderTest {
         id = npcId,
         name = "The Sentinel",
         portrait = "/images/npcs/sentinel.png",
+        avatar = "/images/npcs/sentinel-avatar.png",
         location = "gate",
+        summary = "Uma vigia antiga entre mundos.",
+        region = WorldRegion.THE_GATE,
+        life = 100,
         initialTrust = 30,
         attributes = CharacterAttributes(5, 1, 0, 4),
     )
@@ -153,5 +209,17 @@ class ConversationPromptBuilderTest {
         sourcePath = Path("sentinel.md"),
         content = "gate oath",
         ordinal = 1,
+    )
+
+    private fun royalHelmetContext() = EquippedItemContext(
+        id = "royal_helmet",
+        slot = EquipmentSlot.HELMET,
+        name = "Royal Helmet",
+        category = "HELMET",
+        rarity = "RARE",
+        attackBonus = 0,
+        defenseBonus = 3,
+        description = "A crested helm once worn by the guardians of sealed roads.",
+        loreRef = "items.royal_helmet",
     )
 }

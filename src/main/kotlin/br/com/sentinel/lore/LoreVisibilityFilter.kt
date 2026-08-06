@@ -11,8 +11,10 @@ class LoreVisibilityFilter {
         val npc = session.npcs[npcId] ?: return false
         if (npc.status == NpcStatus.DEAD) return false
 
-        val metadataNpcId = chunk.metadata.npcId
-        if (metadataNpcId != null && metadataNpcId != npcId.value) return false
+        val allowedNpcIds = chunk.metadata.npcIds.ifEmpty {
+            listOfNotNull(chunk.metadata.npcId)
+        }
+        if (allowedNpcIds.isNotEmpty() && npcId.value !in allowedNpcIds) return false
 
         val trust = session.trust[npcId]?.value ?: 0
         return trust >= chunk.metadata.minTrust

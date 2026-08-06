@@ -1,0 +1,71 @@
+@font-face {
+    font-family: "Sentry Cinzel";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/cinzel-400.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Sentry Cinzel";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("/fonts/cinzel-600.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Sentry Cinzel";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("/fonts/cinzel-700.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Sentry Garamond";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/eb-garamond-400.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Sentry Garamond";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("/fonts/eb-garamond-500.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Sentry Garamond";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("/fonts/eb-garamond-600.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Sentry Garamond";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url("/fonts/eb-garamond-700.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Sentry Garamond";
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/eb-garamond-italic-400.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Sentry Garamond";
+    font-style: italic;
+    font-weight: 500;
+    font-display: swap;
+    src: url("/fonts/eb-garamond-italic-500.ttf") format("truetype");
+}

@@ -43,7 +43,7 @@ class TheftEngineTest {
     }
 
     @Test
-    fun `successful theft discards current player item in same slot`() {
+    fun `successful theft asks confirmation before replacing current player item`() {
         val engine = engine(rolls = intArrayOf(20))
         val initial = session(attention = 10).copy(
             playerEquipment = EquipmentLoadout(handWeapon = EquipmentId("old_sword")),
@@ -51,6 +51,35 @@ class TheftEngineTest {
 
         val result = engine.attemptSteal(initial, npcId, EquipmentSlot.HAND_WEAPON)
 
+        assertFalse(result.success)
+        assertEquals("old_sword", result.updatedSession.playerEquipment.handWeapon?.value)
+        assertEquals("giant_sword", result.updatedSession.npcEquipment.getValue(npcId).handWeapon?.value)
+        assertEquals("old_sword", result.confirmation?.currentItem?.id?.value)
+        assertEquals("giant_sword", result.confirmation?.incomingItem?.id?.value)
+    }
+
+    @Test
+    fun `confirmed theft stores current player item in inventory`() {
+        val engine = engine(rolls = intArrayOf(20))
+        val initial = session(attention = 10).copy(
+            playerEquipment = EquipmentLoadout(handWeapon = EquipmentId("old_sword")),
+        )
+
+        val result = engine.attemptSteal(initial, npcId, EquipmentSlot.HAND_WEAPON, confirmed = true)
+
+        assertTrue(result.success)
+        assertEquals("giant_sword", result.updatedSession.playerEquipment.handWeapon?.value)
+        assertEquals(listOf("old_sword"), result.updatedSession.playerInventory.map { it.value })
+        assertEquals(null, result.updatedSession.npcEquipment.getValue(npcId).handWeapon)
+    }
+
+    @Test
+    fun `player wisdom improves theft chance`() {
+        val engine = engine(rolls = intArrayOf(1))
+
+        val result = engine.attemptSteal(session(attention = 6), npcId, EquipmentSlot.HAND_WEAPON)
+
+        assertTrue(result.success)
         assertEquals("giant_sword", result.updatedSession.playerEquipment.handWeapon?.value)
     }
 

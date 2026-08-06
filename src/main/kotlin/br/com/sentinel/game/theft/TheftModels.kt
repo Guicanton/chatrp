@@ -12,4 +12,11 @@ data class TheftResult(
     val damageTaken: Int,
     val playerLife: Int,
     val playerDied: Boolean,
+    val confirmation: EquipmentTransferConfirmation? = null,
+)
+
+data class EquipmentTransferConfirmation(
+    val slot: EquipmentSlot,
+    val currentItem: EquipmentDefinition,
+    val incomingItem: EquipmentDefinition,
 )

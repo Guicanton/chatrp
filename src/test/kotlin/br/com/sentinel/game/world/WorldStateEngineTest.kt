@@ -13,7 +13,6 @@ import br.com.sentinel.game.session.SessionLifecycle
 import br.com.sentinel.game.session.TrustLevel
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 
 class WorldStateEngineTest {
     private val engine = WorldStateEngine()
@@ -27,16 +26,14 @@ class WorldStateEngineTest {
     }
 
     @Test
-    fun `rejects conversation with dead npc`() {
+    fun `allows selecting dead npc so remaining loot can be inspected`() {
         val dead = session().copy(
             npcs = mapOf(npcId to npc().copy(status = NpcStatus.DEAD, life = Life(0))),
         )
 
-        val error = assertFailsWith<IllegalStateException> {
-            engine.selectNpc(dead, npcId)
-        }
+        val selected = engine.selectNpc(dead, npcId)
 
-        assertEquals("Dead NPCs cannot be selected for conversation.", error.message)
+        assertEquals(SessionLifecycle.CONVERSATION, selected.lifecycle)
     }
 
     @Test

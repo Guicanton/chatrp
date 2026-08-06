@@ -1,0 +1,398 @@
+[
+  {
+    "id": "wild-wolf",
+    "name": "Lobo Selvagem",
+    "description": "Um predador faminto das matas de Triplex Pharum, rápido o bastante para cercar viajantes antes que percebam o silêncio.",
+    "life": 18,
+    "experienceReward": 10,
+    "attributes": {
+      "attack": 2,
+      "defense": 1,
+      "agility": 3,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/wild-wolf-avatar.webp",
+    "combatImage": "/images/monsters/wild-wolf-combat.webp",
+    "regions": [
+      "TRIPLE_LIGHTHOUSE"
+    ],
+    "movementSpawnChance": 0.12,
+    "idleSpawnChance": 0.045,
+    "fleeChance": 0.35,
+    "lootTable": [
+      {
+        "kind": "ITEM",
+        "itemId": "ham_food",
+        "dropChance": 0.35
+      }
+    ]
+  },
+  {
+    "id": "brown-boar",
+    "name": "Javali Marrom",
+    "description": "Um javali de pelagem marrom e presas curtas que investe para abrir caminho entre as trilhas antigas.",
+    "life": 14,
+    "experienceReward": 8,
+    "attributes": {
+      "attack": 1,
+      "defense": 0,
+      "agility": 1,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/brown-boar-avatar.webp",
+    "combatImage": "/images/monsters/brown-boar-combat.webp",
+    "regions": [
+      "TRIPLE_LIGHTHOUSE",
+      "THE_GATE"
+    ],
+    "movementSpawnChance": 0.04,
+    "idleSpawnChance": 0.015,
+    "fleeChance": 0.42,
+    "lootTable": [
+      {
+        "kind": "ITEM",
+        "itemId": "ham_food",
+        "dropChance": 0.6
+      }
+    ]
+  },
+  {
+    "id": "bear",
+    "name": "Bear",
+    "description": "Um urso marrom colossal que patrulha os bosques de Triplex Pharum. Quieto entre as folhas secas, ele se ergue com garras pesadas quando alguem invade seu territorio.",
+    "life": 48,
+    "experienceReward": 100,
+    "attributes": {
+      "attack": 6,
+      "defense": 4,
+      "agility": 2,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/bear-avatar.webp",
+    "combatImage": "/images/monsters/bear-combat.webp",
+    "regions": [
+      "TRIPLE_LIGHTHOUSE",
+      "DARAX_VILLAGE"
+    ],
+    "movementSpawnChance": 0.08,
+    "idleSpawnChance": 0.03,
+    "regionSpawnChances": {
+      "DARAX_VILLAGE": {
+        "movementSpawnChance": 0.04,
+        "idleSpawnChance": 0.015
+      }
+    },
+    "fleeChance": 0.18,
+    "lootTable": [
+      {
+        "kind": "EQUIPMENT",
+        "itemId": "bear_coat",
+        "dropChance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "minotaur",
+    "name": "Minotaur",
+    "description": "Uma criatura taurina enorme, marcada por cicatrizes e pela fúria das trilhas de Darax. Seus chifres baixos anunciam uma investida brutal.",
+    "life": 100,
+    "experienceReward": 120,
+    "attributes": {
+      "attack": 5,
+      "defense": 4,
+      "agility": 2,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/minotaur-avatar.webp",
+    "combatImage": "/images/monsters/minotaur-combat-v2.webp",
+    "regions": [
+      "DARAX_VILLAGE"
+    ],
+    "movementSpawnChance": 0.06,
+    "idleSpawnChance": 0.022,
+    "fleeChance": 0.2,
+    "lootTable": []
+  },
+  {
+    "id": "minotaur-guard",
+    "name": "Minotaur Guard",
+    "description": "Um guardião de Darax revestido por placas escuras. A cada passo pesado, seu machado parece exigir que intrusos recuem.",
+    "life": 120,
+    "experienceReward": 180,
+    "attributes": {
+      "attack": 8,
+      "defense": 6,
+      "agility": 1,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/minotaur-guard-avatar.webp",
+    "combatImage": "/images/monsters/minotaur-guard-combat-v2.webp",
+    "regions": [
+      "DARAX_VILLAGE"
+    ],
+    "movementSpawnChance": 0.06,
+    "idleSpawnChance": 0.022,
+    "fleeChance": 0.12,
+    "lootTable": [
+      {
+        "kind": "EQUIPMENT",
+        "itemId": "guard_legs",
+        "dropChance": 0.15
+      }
+    ]
+  },
+  {
+    "id": "minotaur-archer",
+    "name": "Minotaur Archer",
+    "description": "Um caçador de passos leves entre as pedras de Darax. Seu arco encontra aberturas antes que o viajante consiga encurtar a distância.",
+    "life": 100,
+    "experienceReward": 150,
+    "attributes": {
+      "attack": 4,
+      "defense": 3,
+      "agility": 8,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/minotaur-archer-avatar.webp",
+    "combatImage": "/images/monsters/minotaur-archer-combat-v2.webp",
+    "regions": [
+      "DARAX_VILLAGE"
+    ],
+    "movementSpawnChance": 0.06,
+    "idleSpawnChance": 0.022,
+    "fleeChance": 0.3,
+    "lootTable": []
+  },
+  {
+    "id": "spined-rat",
+    "name": "Rato Esporado",
+    "description": "Um rato de porte incomum, de cauda longa e crista de espinhos curtos, que vasculha ruínas e trilhas abandonadas.",
+    "life": 10,
+    "experienceReward": 5,
+    "attributes": {
+      "attack": 1,
+      "defense": 0,
+      "agility": 0,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/spined-rat-avatar.webp",
+    "combatImage": "/images/monsters/spined-rat-combat.webp",
+    "regions": [
+      "TRIPLE_LIGHTHOUSE",
+      "THE_GATE",
+      "CEMYTHER"
+    ],
+    "movementSpawnChance": 0.07,
+    "idleSpawnChance": 0.025,
+    "regionSpawnChances": {
+      "CEMYTHER": {
+        "movementSpawnChance": 0.14,
+        "idleSpawnChance": 0.055
+      }
+    },
+    "fleeChance": 0.5,
+    "lootTable": []
+  },
+  {
+    "id": "long-wing-bat",
+    "name": "Morcego Asa Longa",
+    "description": "Um morcego de asas largas que corta o nevoeiro de Cemyther e desce sobre viajantes distraídos.",
+    "life": 12,
+    "experienceReward": 5,
+    "attributes": {
+      "attack": 2,
+      "defense": 0,
+      "agility": 2,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/long-wing-bat-avatar.webp",
+    "combatImage": "/images/monsters/long-wing-bat-combat.webp",
+    "regions": [
+      "CEMYTHER"
+    ],
+    "movementSpawnChance": 0.14,
+    "idleSpawnChance": 0.055,
+    "fleeChance": 0.45,
+    "lootTable": []
+  },
+  {
+    "id": "odious-cyclops",
+    "name": "Ciclope Odioso",
+    "description": "Um gigante de um olho, alto e brutal, que transforma as ruínas de Mortem Selium em sua arena e responde a qualquer aproximação com os punhos.",
+    "life": 60,
+    "experienceReward": 75,
+    "attributes": {
+      "attack": 4,
+      "defense": 2,
+      "agility": 0,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/odious-cyclops-avatar.webp",
+    "combatImage": "/images/monsters/odious-cyclops-combat-v2.webp",
+    "regions": [
+      "MORTEM_SELIUM"
+    ],
+    "movementSpawnChance": 0.14,
+    "idleSpawnChance": 0.055,
+    "fleeChance": 0.22,
+    "lootTable": [
+      {
+        "kind": "EQUIPMENT",
+        "itemId": "guard_legs",
+        "dropChance": 0.15
+      }
+    ]
+  },
+  {
+    "id": "smoghoul",
+    "name": "Smoghoul",
+    "description": "Um ghoul de pele fuliginosa que rasteja entre a névoa de Cemyther, guiado por um olho âmbar que nunca parece piscar.",
+    "life": 24,
+    "experienceReward": 50,
+    "attributes": {
+      "attack": 3,
+      "defense": 1,
+      "agility": 2,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/smoghoul-avatar.webp",
+    "combatImage": "/images/monsters/smoghoul-combat.webp",
+    "regions": [
+      "CEMYTHER"
+    ],
+    "movementSpawnChance": 0.035,
+    "idleSpawnChance": 0.012,
+    "fleeChance": 0.3,
+    "lootTable": []
+  },
+  {
+    "id": "skeleton",
+    "name": "Skeleton",
+    "description": "Os restos de um viajante sem sepultura, animados pela névoa para defender trilhas que já não levam a lugar algum.",
+    "life": 30,
+    "experienceReward": 70,
+    "attributes": {
+      "attack": 4,
+      "defense": 2,
+      "agility": 2,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/skeleton-avatar.webp",
+    "combatImage": "/images/monsters/skeleton-combat.webp",
+    "regions": [
+      "MISTY_FOREST"
+    ],
+    "movementSpawnChance": 0.09,
+    "idleSpawnChance": 0.03,
+    "fleeChance": 0.26,
+    "lootTable": [
+      {
+        "kind": "ITEM",
+        "itemId": "raw_red_ruby",
+        "dropChance": 0.15
+      },
+      {
+        "kind": "EQUIPMENT",
+        "itemId": "old_simple_sword",
+        "dropChance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "soldier-skeleton",
+    "name": "Soldier Skeleton",
+    "description": "Um antigo soldado sem sepultura, ainda preso ao juramento de vigiar as ruínas cobertas pela névoa.",
+    "life": 36,
+    "experienceReward": 85,
+    "attributes": {
+      "attack": 5,
+      "defense": 3,
+      "agility": 2,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/soldier-skeleton-avatar.webp",
+    "combatImage": "/images/monsters/soldier-skeleton-combat.webp",
+    "regions": [
+      "MISTY_FOREST",
+      "BLACK_ROCK_VALLEY"
+    ],
+    "movementSpawnChance": 0.09,
+    "idleSpawnChance": 0.03,
+    "fleeChance": 0.22,
+    "lootTable": [
+      {
+        "kind": "EQUIPMENT",
+        "itemId": "old_simple_shield",
+        "dropChance": 0.2
+      }
+    ]
+  },
+  {
+    "id": "beholder",
+    "name": "Beholder",
+    "description": "Uma massa flutuante de olhos famintos que ronda as trilhas de pedra negra, observando cada intruso por todos os ângulos.",
+    "life": 55,
+    "experienceReward": 110,
+    "attributes": {
+      "attack": 5,
+      "defense": 4,
+      "agility": 3,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/beholder-avatar.webp",
+    "combatImage": "/images/monsters/beholder-combat-v2.webp",
+    "regions": [
+      "BLACK_ROCK_VALLEY",
+      "BLUE_FIRE_CAVE"
+    ],
+    "movementSpawnChance": 0.09,
+    "idleSpawnChance": 0.032,
+    "regionSpawnChances": {
+      "BLUE_FIRE_CAVE": {
+        "movementSpawnChance": 0.16,
+        "idleSpawnChance": 0.058
+      }
+    },
+    "fleeChance": 0.18,
+    "lootTable": [
+      {
+        "kind": "ITEM",
+        "itemId": "greater_red_ruby",
+        "dropChance": 0.15
+      },
+      {
+        "kind": "EQUIPMENT",
+        "itemId": "eye_helmet",
+        "dropChance": 0.15
+      }
+    ]
+  },
+  {
+    "id": "elder-beholder",
+    "name": "Elder Beholder",
+    "description": "Uma aberração ancestral de olhos ardentes, mais velha que as ruínas sob a Caverna do Fogo Azul. Seus tentáculos observam cada passo antes que sua íris central escolha o próximo alvo.",
+    "life": 68,
+    "experienceReward": 150,
+    "attributes": {
+      "attack": 6,
+      "defense": 5,
+      "agility": 4,
+      "wisdom": 0
+    },
+    "avatar": "/images/monsters/elder-beholder-avatar.webp",
+    "combatImage": "/images/monsters/elder-beholder-combat-v2.webp",
+    "regions": [
+      "BLUE_FIRE_CAVE"
+    ],
+    "movementSpawnChance": 0.06,
+    "idleSpawnChance": 0.022,
+    "fleeChance": 0.15,
+    "lootTable": [
+      {
+        "kind": "EQUIPMENT",
+        "itemId": "eye_helmet",
+        "dropChance": 0.25
+      }
+    ]
+  }
+]
